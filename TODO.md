@@ -1,3 +1,13 @@
+# 2026-11-07 (cont.) — Cerrado: pendientes de la fase regular de Primera
+
+La fase regular de Primera ya terminó. Por decisión del usuario **se descartan** los pendientes:
+- Fecha 3 postergada (`VALENCIA-STRONGEST`, `EL REJUNTE-RURAL`, `BEER UNITED-INSTITUTO`): no se cargan los 3-0,
+  quedan como están (sin jugar).
+- Si INSTITUTO va al fondo en gris como RURAL/VALENCIA: no se toca, queda como está.
+Los ⏳ de esas cosas en entradas anteriores de esta bitácora ya no aplican.
+
+---
+
 # 2026-11-07 (cont.) — Traspasos de playoffs: fuera del plantel del equipo de origen
 
 Cruzado el PDF "OFICIAL - TRASPASOS PLAY OFF - SEGUNDA DIVISION" (comunicado 06/11, 24 jugadores):
