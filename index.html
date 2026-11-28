@@ -506,6 +506,15 @@ table tbody tr:hover{background:rgba(34,211,238,.04);}
 .sancion-badges{display:flex;gap:5px;align-items:center;flex-shrink:0;}
 .sancion-alert{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.22);border-radius:10px;padding:13px 16px;margin-bottom:16px;}
 .sancion-hist-line{font-size:12px;color:var(--text-dim);margin-top:3px;}
+.sanc-grupo{border:1px solid rgba(255,255,255,.09);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.sanc-grupo.hoy{border-color:rgba(248,113,113,.35);}
+.sanc-grupo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(255,255,255,.04);font-weight:800;font-size:14px;}
+.sanc-grupo.hoy .sanc-grupo-head{background:rgba(248,113,113,.10);}
+.sanc-grupo-head b{font-size:11.5px;letter-spacing:.06em;color:var(--text-dim);}
+.sanc-grupo.hoy .sanc-grupo-head b{color:var(--danger);}
+.sanc-fila{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-top:1px solid rgba(255,255,255,.06);}
+.sanc-motivo{font-size:12.5px;margin-top:4px;}
+.sanc-pago{font-size:12px;color:var(--ok);margin-top:3px;}
 
 /* ── Sanciones tab del panel equipo ── */
 .tabs-equipo{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.09);padding-bottom:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
@@ -5346,61 +5355,64 @@ function renderSancionesAdmin() {
     </div>`;
   }
 
-  if (conSancion.length > 0) {
-    html += `<div class="sancion-alert"><strong style="color:var(--danger);">⚠ ${conSancion.length} jugador${conSancion.length > 1 ? 'es' : ''} con sanción activa</strong>`;
-    conSancion.forEach(p => {
-      const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
-      const items = getEstadoSanciones(p, eq, fAct);
-      html += `<div style="margin-top:7px;font-size:13px;"><strong>${escapeHtml(p.nombre)}</strong> <span class="muted">(${escapeHtml(eq.nombre || '-')})</span> — ${items.map(i => i.label + ': ' + i.desc).join(' · ')}</div>`;
-    });
-    html += `</div>`;
-  }
-
-  // Pedido del usuario (2026-11-28): no listar a todos los que tienen alguna amarilla, sólo a
-  // los sancionados de verdad (3ª amarilla, doble, roja) o con un pago de sanción por revisar.
-  const filas = lista.filter(p => {
-    const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
-    const its = getEstadoSanciones(p, eq, fAct);
-    return its.length > 0 || its.some(i => pagoSancionPendiente(p.dni, i.tipo, i.ciclo));
-  });
-  if (!filas.length) html += `<p class="empty-state">${vivos ? 'Ningún jugador de los equipos que siguen en carrera está sancionado para la próxima fecha.' : 'No hay jugadores sancionados para la próxima fecha.'}</p>`;
-  html += filas.map(p => {
+  // Vista fecha a fecha (pedido del usuario, 2026-11-28): antes había un resumen arriba y la
+  // misma lista abajo (parecían 6 sancionados siendo 3) y no se distinguía quién no juega HOY
+  // de quién juega hoy y cumple más adelante. Ahora cada sancionado va UNA vez, agrupado por la
+  // fecha que tiene que cumplir.
+  const filas = lista.map(p => {
     const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
     const items = getEstadoSanciones(p, eq, fAct);
-    const suspendido = items.length > 0;
-    const badges = [];
-    if (p.amarillas > 0) badges.push(`<span class="badge-amarilla">🟨 ${p.amarillas}</span>`);
-    if (p.expulsiones > 0) badges.push(`<span class="badge-roja">⛔ ${p.expulsiones}</span>`);
-    if (p.rojas > 0) badges.push(`<span class="badge-roja">🟥 ${p.rojas}</span>`);
-    if (suspendido) badges.push(`<span class="badge-susp">SANCIONADO</span>`);
-    const comp = (eq.sancionesComprobantes || {})[p.dni];
-    // Comprobante del circuito viejo (mapa dentro del doc del equipo). Ya no se escribe,
-    // pero lo que se cargó antes tiene que seguir siendo visible.
-    const compHtml = comp
-      ? `<button class="btn btn-sm" style="background:rgba(74,222,128,.15);color:var(--ok);border-color:rgba(74,222,128,.3);" onclick="verComprobanteAdminSancion('${p.equipoId}','${p.dni}')">📄 Comprobante viejo</button>`
-      : '';
-    const pendientes = items.map(i => pagoSancionPendiente(p.dni, i.tipo, i.ciclo)).filter(Boolean);
-    const pagoHtml = pendientes.map(pg =>
-      `<button class="btn btn-sm" style="background:rgba(251,191,36,.18);color:var(--warn);border-color:rgba(251,191,36,.4);" onclick="abrirModalRevisarPagoSancion('${pg.id}')">💳 Revisar pago ${fmtPesos(pg.montoDeclarado)}</button>`
-    ).join('');
-    return `<div class="sancion-row">
-      <div style="flex:1;">
-        <div class="sancion-nombre">${escapeHtml(p.nombre)}</div>
-        <div class="sancion-equipo">${escapeHtml(eq.nombre || '-')}</div>
-        ${items.map(i => {
-          const pg = pagoSancionPendiente(p.dni, i.tipo, i.ciclo);
-          return `<div class="sancion-hist-line" style="margin-top:4px;">${i.label} — ${i.desc}${pg ? ' <span class="badge badge-warn">Pago sin revisar</span>' : ''}</div>`;
-        }).join('')}
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-        <div class="sancion-badges">${badges.join('')}</div>
-        ${fechasTarjetasHtml(p)}
-        ${pagoHtml}
-        ${compHtml}
-        ${suspendido ? `<button class="btn btn-sm" onclick="abrirModalGestionSancion('${p.equipoId}','${p.dni}')">Gestionar</button>` : ''}
-      </div>
-    </div>`;
-  }).join('');
+    const pendPago = items.map(i => pagoSancionPendiente(p.dni, i.tipo, i.ciclo)).filter(Boolean);
+    if (!items.length && !pendPago.length) return null;
+    // Fecha que cumple: la primera fecha de bloqueo desde la fecha en juego. Sin dato de fecha
+    // (sanción vieja o varias tandas juntas) queda "hasta que se resuelva" = no juega ya.
+    const bloq = items.flatMap(i => (i.fechasBloqueo || [null]));
+    const futuras = bloq.filter(f => f != null && (!fAct || f >= fAct)).sort((a, b) => a - b);
+    const cumple = bloq.some(f => f == null) ? (fAct || 0) : (futuras[0] ?? (fAct || 0));
+    return { p, eq, items, pendPago, cumple };
+  }).filter(Boolean);
+  if (!filas.length) {
+    html += `<p class="empty-state">${vivos ? 'Ningún jugador de los equipos que siguen en carrera está sancionado.' : 'No hay jugadores sancionados.'}</p>`;
+    wrap.innerHTML = html; return;
+  }
+  // Nombre de cada fecha: la fase de los partidos de esa fecha; si todavía no están creados, la
+  // fase que sigue (fecha en juego = semis → la siguiente = final).
+  const ORDEN_FASES = ['octavos', 'cuartos', 'semis', 'final'];
+  const faseDe = f => { const x = partidos.find(q => Number(q.numeroFecha) === f && q.fase); return x ? x.fase : null; };
+  const nombreFecha = f => {
+    let fs = faseDe(f);
+    if (!fs && fAct && f > fAct && faseDe(fAct)) fs = ORDEN_FASES[ORDEN_FASES.indexOf(faseDe(fAct)) + (f - fAct)] || null;
+    return `Fecha ${f}${fs ? ' · ' + FASE_LABEL[fs] : ''}`;
+  };
+  const motivo = (p, i) => {
+    if (i.tipo === 'roja') return `🟥 Roja directa${p.fechaRoja ? ' (fecha ' + p.fechaRoja + ')' : ''}`;
+    if (i.tipo === 'doble') { const fd = (p.fechasDobles || []).slice().sort((a, b) => a - b).pop(); return `🟨🟨 Doble amarilla${fd ? ' (fecha ' + fd + ')' : ''}`; }
+    const fa = (p.fechasAmarillas || []).slice().sort((a, b) => a - b), n = (i.ciclo || 1) * 3;
+    return `🟨 ${n}ª amarilla${fa[n - 1] ? ' (fecha ' + fa[n - 1] + ')' : ''} · amarillas en fechas ${fa.join(', ')}`;
+  };
+  const grupos = {};
+  filas.forEach(f => { (grupos[f.cumple] = grupos[f.cumple] || []).push(f); });
+  Object.keys(grupos).map(Number).sort((a, b) => a - b).forEach(f => {
+    const hoy = fAct && f === fAct;
+    html += `<div class="sanc-grupo ${hoy ? 'hoy' : ''}">
+      <div class="sanc-grupo-head"><span>${escapeHtml(nombreFecha(f || fAct || 0))}</span><b>${hoy ? '🚫 NO JUEGAN ESTA FECHA' : '⏭ JUEGAN LA ' + (fAct || '') + ' · CUMPLEN ESTA'}</b></div>`;
+    grupos[f].forEach(({ p, eq, items, pendPago }) => {
+      const pagos = items.filter(i => i.desc.startsWith('Pagó')).map(i => `<div class="sanc-pago">💳 ${escapeHtml(i.desc.split(' — ')[0])}</div>`).join('');
+      html += `<div class="sanc-fila">
+        <div style="flex:1;min-width:0;">
+          <div class="sancion-nombre">${escapeHtml(p.nombre)} <span class="sancion-equipo" style="display:inline;">· ${escapeHtml(eq.nombre || '-')}</span></div>
+          ${items.map(i => `<div class="sanc-motivo">${motivo(p, i)}</div>`).join('')}
+          ${pagos}
+          ${pendPago.map(pg => `<div class="sanc-pago" style="color:var(--warn);">⏳ Mandó un pago de ${fmtPesos(pg.montoDeclarado)} sin revisar</div>`).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+          ${pendPago.map(pg => `<button class="btn btn-sm" style="background:rgba(251,191,36,.18);color:var(--warn);border-color:rgba(251,191,36,.4);" onclick="abrirModalRevisarPagoSancion('${pg.id}')">💳 Revisar pago</button>`).join('')}
+          ${items.length ? `<button class="btn btn-sm" onclick="abrirModalGestionSancion('${p.equipoId}','${p.dni}')">Gestionar</button>` : ''}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
   wrap.innerHTML = html;
 }
 
@@ -10517,7 +10529,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '121';
+const APP_VERSION = '122';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
