@@ -434,6 +434,23 @@ table tbody tr:hover{background:rgba(34,211,238,.04);}
 .content-tabs-sub .tab-btn{font-size:13px;padding:8px 17px;}
 .zona-block{margin-bottom:26px;}
 .zona-block-title{font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--division-color,var(--cyan));margin-bottom:10px;text-align:center;}
+.evsb{--sb1:#071f2b;--sb2:#0b4a5e;--sbac:#22d3ee;display:flex;align-items:stretch;height:50px;border-radius:4px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.55);font-family:Arial,Helvetica,sans-serif;margin:6px 0 2px;}
+.evsb.seg{--sb1:#2a0e03;--sb2:#7a2e0b;--sbac:#FB923C;}
+.evsb-cat{flex-shrink:0;width:48px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:2px solid var(--sbac);}
+.evsb-cat img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 5px var(--sbac));}
+.evsb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:88px;padding:0 9px;}
+.evsb-clock .envivo-clock,.evsb-est{font-variant-numeric:tabular-nums;font-weight:900;font-size:24px;line-height:1;color:#0a0f1a;white-space:nowrap;}
+.evsb-clock .envivo-clock.pausado{color:#c62828;}
+.evsb-est{font-size:20px;color:#2b3440;}
+.evsb-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;background:linear-gradient(90deg,var(--sb1),var(--sb2) 50%,var(--sb1));}
+.evsb-team{width:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.evsb-team img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
+.evsb-team b{color:#fff;font-size:15px;font-weight:900;letter-spacing:1px;}
+.evsb-goal{color:#fff;font-weight:900;font-size:26px;line-height:1;min-width:20px;text-align:center;font-variant-numeric:tabular-nums;}
+.evsb-sep{width:2px;height:24px;background:color-mix(in srgb,var(--sbac) 70%,transparent);border-radius:2px;}
+.evsb-stripe{flex-shrink:0;width:6px;background:var(--sbac);}
+.evsb-pen{text-align:center;font-size:11.5px;font-weight:800;color:var(--sbac,#fbbf24);margin-top:4px;}
+@media(max-width:420px){.evsb{height:44px;}.evsb-cat{width:40px;}.evsb-cat img{width:30px;height:30px;}.evsb-clock{min-width:0;padding:0 6px;}.evsb-clock .envivo-clock,.evsb-est{font-size:19px;}.evsb-bar{gap:6px;padding:0 6px;}.evsb-team{width:32px;}.evsb-team img{width:30px;height:30px;}.evsb-goal{font-size:22px;}}
 .envivo-fecha-actual{grid-column:1/-1;font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--division-color,var(--cyan));text-align:center;margin-bottom:2px;}
 /* Tarjeta compacta pero SIN forzar el nombre del equipo a truncarse -- a pedido del
    usuario, el nombre completo tiene que entrar siempre antes de PTS. table-layout auto
@@ -8606,7 +8623,25 @@ function renderEnVivoCards(contId, isAdmin) {
       tiempoLinea = `Duró ${fmtMinCrono(t1 + t2)} · 1T ${fmtMinCrono(t1)} + 2T ${fmtMinCrono(t2)}`;
     }
     const enVivoTick = fase === 'primer_tiempo' || fase === 'segundo_tiempo';
-    const tiempoHtml = tiempoLinea ? `<div style="text-align:center;font-variant-numeric:tabular-nums;font-weight:800;margin:2px 0 8px;font-size:${enVivoTick ? '24px' : '11.5px'};color:${enVivoTick ? '#ff6b6b' : 'var(--text-dim)'};">${tiempoLinea}</div>` : '';
+    // Marcador estilo transmisión de TV, igual al de la planilla (pedido del usuario,
+    // 2026-11-28): [escudo categoría][reloj][escudo local  goles | goles  escudo visitante].
+    // El reloj corre en vivo; si no está corriendo muestra el estado (hora, ET, FIN).
+    const relojSB = enVivoTick ? tiempoLinea
+      : `<span class="evsb-est">${enCurso && fase === 'entretiempo' ? 'ET' : enCurso && fase === 'esperando_inicio' ? '00:00' : p.jugado || fase === 'cerrado' ? 'FIN' : (p.horario || '--:--')}</span>`;
+    const golSB = lado => (p.jugado || enCurso) ? String((lado === 'L' ? p.golesLocal : p.golesVisitante) ?? 0) : '-';
+    const penSB = (p.jugado && p.penalesLocal != null && p.penalesVisitante != null) ? `<div class="evsb-pen">Penales ${p.penalesLocal} - ${p.penalesVisitante}</div>` : '';
+    const sigla = n => String(n || '').replace(/\b(F\.?C\.?|CLUB|DEPORTIVO)\b/gi, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+    const escSB = (eq, nombre) => eq && eq.escudo ? `<img src="${eq.escudo}" alt="">` : `<b>${escapeHtml(sigla(nombre))}</b>`;
+    const scorebug = `<div class="evsb ${p.division === 'Segunda' ? 'seg' : ''}">
+        <div class="evsb-cat"><img src="${divShieldEV}" alt=""></div>
+        <div class="evsb-clock">${relojSB}</div>
+        <div class="evsb-bar">
+          <span class="evsb-team">${escSB(eqLocalEV, p.equipoLocalNombre)}</span>
+          <span class="evsb-goal">${golSB('L')}</span><span class="evsb-sep"></span><span class="evsb-goal">${golSB('V')}</span>
+          <span class="evsb-team">${escSB(eqVisitEV, p.equipoVisitanteNombre)}</span>
+        </div><div class="evsb-stripe"></div>
+      </div>${penSB}`;
+    const tiempoHtml = (!enVivoTick && tiempoLinea) ? `<div style="text-align:center;font-variant-numeric:tabular-nums;font-weight:700;margin:6px 0 2px;font-size:11.5px;color:var(--text-dim);">${tiempoLinea}</div>` : '';
     return `<div class="glass" style="border-radius:14px;padding:16px;${enCurso ? 'border:1px solid rgba(255,80,80,.4);' : ''}border-top:3px solid ${divColorEV};">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h4 style="margin:0;">${titulo}</h4>
@@ -8616,17 +8651,13 @@ function renderEnVivoCards(contId, isAdmin) {
         <img src="${divShieldEV}" style="width:16px;height:16px;object-fit:contain;flex-shrink:0;">
         ${escapeHtml(p.division || '')}${p.fase ? ` · <b style="color:${divColorEV};">🏆 ${FASE_LABEL[p.fase] || p.fase}</b>` : (p.zona && p.zona !== 'INT' ? ' · Zona ' + p.zona : '')}${interBadge}
       </div>
-      <div style="display:grid;grid-template-columns:1fr 24px auto 24px 1fr;align-items:center;gap:8px;">
-        <div style="min-width:0;text-align:right;">
-          <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.equipoLocalNombre || '')}</div>
-          <div style="font-size:11px;color:var(--text-dim);">${posEnVivoDe(p.equipoLocalId)}</div>
+      ${scorebug}
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.equipoLocalNombre || '')} <span style="font-size:11px;color:var(--text-dim);font-weight:600;">${posEnVivoDe(p.equipoLocalId)}</span></div>
         </div>
-        ${escudoImg(eqLocalEV)}
-        <div style="font-weight:800;font-size:20px;color:${divColorEV};white-space:nowrap;text-align:center;">${marcador}</div>
-        ${escudoImg(eqVisitEV)}
-        <div style="min-width:0;text-align:left;">
-          <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.equipoVisitanteNombre || '')}</div>
-          <div style="font-size:11px;color:var(--text-dim);">${posEnVivoDe(p.equipoVisitanteId)}</div>
+        <div style="min-width:0;flex:1;text-align:right;">
+          <div style="font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="font-size:11px;color:var(--text-dim);font-weight:600;">${posEnVivoDe(p.equipoVisitanteId)}</span> ${escapeHtml(p.equipoVisitanteNombre || '')}</div>
         </div>
       </div>
       ${tiempoHtml}
@@ -8810,6 +8841,7 @@ setInterval(() => {
     const hastaMs = el.dataset.pausaDesde ? new Date(el.dataset.pausaDesde).getTime() : Date.now();
     const totalSeg = Math.max(0, Math.floor((hastaMs - new Date(desde).getTime() - pausaAcum) / 1000));
     el.textContent = String(Math.floor(totalSeg / 60)).padStart(2, '0') + ':' + String(totalSeg % 60).padStart(2, '0') + (el.dataset.pausaDesde ? ' ⏸' : '');
+    el.classList.toggle('pausado', !!el.dataset.pausaDesde);
   });
 }, 1000);
 // Incluye _planillasCache: desde la pantalla "Planillas" también se puede abrir
@@ -10549,7 +10581,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '127';
+const APP_VERSION = '128';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
