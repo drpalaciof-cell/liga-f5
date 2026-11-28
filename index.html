@@ -4965,9 +4965,9 @@ function generarPDFEquipo(eq) {
    organizador se sigue teniendo el claim `role:'admin'`, así que las reglas de
    Firestore no lo distinguen. Para que sea una barrera real habría que sacar la
    parte financiera de `equipos` a una colección propia restringida por rol. */
-// 'entradas' NO va acá (pedido del usuario, 2026-11-28): el cobro de entradas muestra la
-// recaudación, así que lo ven solo los que entran como admin, no el panel de control.
-const PC_TABS_PERMITIDAS = ['torneo', 'envivo'];
+// 'entradas' (cobro en puerta) va acá a pedido del usuario (2026-11-28): lo usan los
+// organizadores del panel de control en la entrada, sin ver el resto del panel admin.
+const PC_TABS_PERMITIDAS = ['torneo', 'envivo', 'entradas'];
 // 'sanciones' se sumó a pedido del usuario (2026-10-03): los organizadores de cancha
 // necesitan poder habilitar jugadores sancionados (revisar el comprobante de pago de una
 // sanción, o marcarla cumplida a mano) sin ver nada de recaudación -- la pestaña de
@@ -5046,7 +5046,7 @@ function switchAdminTab(tab) {
   document.getElementById('admintab-' + tab).classList.remove('hidden');
   if (tab === 'aranceles') { renderArancelesAdmin(); renderRecaudacionSanciones(); }
   if (tab === 'envivo') renderEnVivoAdmin();
-  if (tab === 'entradas' && !esPanelControl()) iniciarEntradas(); else detenerEntradas();
+  if (tab === 'entradas') iniciarEntradas(); else detenerEntradas();
   if (tab === 'mensajes') iniciarMensajesAdmin();
   else detenerMensajesAdmin();
 }
@@ -10194,7 +10194,7 @@ async function cargarAdminsList() {
         </label>
         <button class="btn btn-sm btn-danger" onclick="eliminarAdmin('${a.usuario}', ${total})" ${total <= 1 ? 'disabled title="Debe quedar al menos un administrador"' : ''}>Eliminar</button>
       </div>`;
-    }).join('') + `<p class="wizard-help" style="margin-top:10px;">Con <strong>Panel de Control</strong> tildado, ese usuario entra a un panel reducido: solo <strong>🔴 En vivo</strong> (las 3 canchas en tiempo real y los avisos con los planilleros) y <strong>📋 Planillas</strong> (ver/descargar/compartir el PDF, corregir un resultado y cerrar la fecha). No ve datos de la temporada, pagos, fixture, sanciones ni esta pantalla.</p>`;
+    }).join('') + `<p class="wizard-help" style="margin-top:10px;">Con <strong>Panel de Control</strong> tildado, ese usuario entra a un panel reducido: solo <strong>🔴 En vivo</strong> (las 3 canchas en tiempo real y los avisos con los planilleros), <strong>🎟️ Entradas</strong> (cobro en puerta) y <strong>📋 Planillas</strong> (ver/descargar/compartir el PDF, corregir un resultado y cerrar la fecha). No ve datos de la temporada, pagos, fixture, sanciones ni esta pantalla.</p>`;
   } catch (e) {
     console.error(e);
     // Con la Cloud Function fuera de servicio (proyecto sin facturación) no hay lista de admins:
@@ -10460,7 +10460,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '116';
+const APP_VERSION = '117';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
