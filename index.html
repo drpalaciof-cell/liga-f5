@@ -8627,7 +8627,7 @@ function renderEnVivoCards(contId, isAdmin) {
     // 2026-11-28): [escudo categoría][reloj][escudo local  goles | goles  escudo visitante].
     // El reloj corre en vivo; si no está corriendo muestra el estado (hora, ET, FIN).
     const relojSB = enVivoTick ? tiempoLinea
-      : `<span class="evsb-est">${enCurso && fase === 'entretiempo' ? 'ET' : enCurso && fase === 'esperando_inicio' ? '00:00' : p.jugado || fase === 'cerrado' ? 'FIN' : (p.horario || '--:--')}</span>`;
+      : `<span class="evsb-est">${enCurso && fase === 'entretiempo' ? 'ET' : enCurso && fase === 'esperando_inicio' ? '00:00' : p.jugado || fase === 'cerrado' ? 'FIN' : '00:00'}</span>`; // el horario ya va arriba, chico
     const golSB = lado => (p.jugado || enCurso) ? String((lado === 'L' ? p.golesLocal : p.golesVisitante) ?? 0) : '-';
     const penSB = (p.jugado && p.penalesLocal != null && p.penalesVisitante != null) ? `<div class="evsb-pen">Penales ${p.penalesLocal} - ${p.penalesVisitante}</div>` : '';
     const sigla = n => String(n || '').replace(/\b(F\.?C\.?|CLUB|DEPORTIVO)\b/gi, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
@@ -10581,7 +10581,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '128';
+const APP_VERSION = '129';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
