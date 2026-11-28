@@ -5394,11 +5394,12 @@ function renderSancionesAdmin() {
   // Pago de una roja: qué fecha juega y cuál cumple (pedido del usuario: "pagó: juega
   // semifinales, cumple en la final").
   const textoPago = (p, i) => {
-    if (i.tipo !== 'roja' || !p.fechaRoja || !i.fechasBloqueo || !i.fechasBloqueo[0]) return `Pagó ${fmtPesos(i.monto)}`;
+    const $m = '$' + Number(i.monto || 0).toLocaleString('es-AR');
+    if (i.tipo !== 'roja' || !p.fechaRoja || !i.fechasBloqueo || !i.fechasBloqueo[0]) return `Pagó ${$m}`;
     const N = Number(p.fechaRoja), cumple = i.fechasBloqueo[0], juega = cumple === N + 2 ? N + 1 : N + 2;
     return cumple === N + 2
-      ? `Pagó ${fmtPesos(i.monto)}: juega ${faseTxt(juega)}, cumple en ${faseTxt(cumple)}`
-      : `Pagó ${fmtPesos(i.monto)}: cumple en ${faseTxt(cumple)}, juega ${faseTxt(juega)}`;
+      ? `Pagó ${$m}: juega ${faseTxt(juega)}, cumple en ${faseTxt(cumple)}`
+      : `Pagó ${$m}: cumple en ${faseTxt(cumple)}, juega ${faseTxt(juega)}`;
   };
   const motivo = (p, i) => {
     if (i.tipo === 'roja') return `🟥 Roja directa${p.fechaRoja ? ' (fecha ' + p.fechaRoja + ')' : ''}`;
@@ -5412,7 +5413,7 @@ function renderSancionesAdmin() {
   Object.keys(grupos).map(Number).sort((a, b) => a - b).forEach(f => {
     const hoy = fAct && f === fAct;
     html += `<div class="sanc-grupo ${hoy ? 'hoy' : ''}">
-      <div class="sanc-grupo-head"><span>${escapeHtml(nombreFecha(f || fAct || 0))}</span><b>${hoy ? '🚫 NO JUEGAN ESTA FECHA' : '⏭ JUEGAN LA ' + (fAct || '') + ' · CUMPLEN ESTA'}</b></div>`;
+      <div class="sanc-grupo-head"><span>${escapeHtml(nombreFecha(f || fAct || 0))}</span><b>${hoy ? '🚫 NO JUEGAN ESTA FECHA' : '⏭ JUEGAN ' + (fAct ? faseTxt(fAct).toUpperCase() : 'HOY') + ' · CUMPLEN EN ESTA FECHA'}</b></div>`;
     grupos[f].forEach(({ p, eq, items, pendPago }) => {
       const pagos = items.filter(i => i.desc.startsWith('Pagó')).map(i => `<div class="sanc-pago">💳 ${escapeHtml(textoPago(p, i))}</div>`).join('');
       html += `<div class="sanc-fila">
