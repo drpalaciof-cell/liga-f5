@@ -515,6 +515,9 @@ table tbody tr:hover{background:rgba(34,211,238,.04);}
 .sanc-fila{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-top:1px solid rgba(255,255,255,.06);}
 .sanc-motivo{font-size:12.5px;margin-top:4px;}
 .sanc-pago{font-size:12px;color:var(--ok);margin-top:3px;}
+.sanc-div{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:1px 7px;border-radius:999px;margin-right:7px;vertical-align:2px;}
+.sanc-div.pri{color:#22d3ee;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);}
+.sanc-div.seg{color:#FB923C;background:rgba(251,146,60,.14);border:1px solid rgba(251,146,60,.45);}
 
 /* ── Sanciones tab del panel equipo ── */
 .tabs-equipo{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.09);padding-bottom:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
@@ -5318,40 +5321,37 @@ function renderSancionesAdmin() {
   const wrap = document.getElementById('sanciones-admin-content');
   if (!wrap) return;
   cargarPagosSanciones();
-  const div = state.adminDivisionActiva;
-  const partidos = partidosCacheAdmin.filter(p => p.division === div);
-  // Pedido del usuario (2026-11-28): en playoffs, sólo los equipos que siguen en carrera.
-  const vivos = equiposEnCarrera(div, equiposCacheAdmin.filter(e => e.division === div), partidos);
-  const lista = calcularTarjetasPorJugador(partidos).filter(p => !vivos || vivos.has(p.equipoId));
-  // La fecha en juego: con ella las suspensiones ya cumplidas se caen solas de la lista.
-  const fAct = fechaEnJuego(partidos);
-  if (lista.length === 0) { wrap.innerHTML = `<p class="empty-state">${vivos ? 'Los equipos que siguen en carrera no tienen tarjetas.' : 'No hay tarjetas registradas en esta división.'}</p>`; return; }
-
-  const conSancion = lista.filter(p => {
-    const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
-    return getEstadoSanciones(p, eq, fAct).length > 0;
+  // Pedido del usuario (2026-11-28): las DOS categorías juntas, agrupadas por fecha (semis,
+  // final...), para no tener que entrar a cada una. En playoffs, sólo los equipos en carrera.
+  const DIVS = ['Primera', 'Segunda'];
+  // partidosCacheAdmin sólo tiene la división abierta; partidosTotalCache tiene las dos.
+  const fuenteSanc = partidosTotalCache.length ? partidosTotalCache : partidosCacheAdmin;
+  const porDiv = {};
+  let lista = [], hayVivos = 0, enPlayoffs = false;
+  DIVS.forEach(d => {
+    const parts = fuenteSanc.filter(p => p.division === d);
+    const vivos = equiposEnCarrera(d, equiposCacheAdmin.filter(e => e.division === d), parts);
+    if (vivos) { enPlayoffs = true; hayVivos += vivos.size; }
+    const fA = fechaEnJuego(parts);
+    porDiv[d] = { parts, fA };
+    lista = lista.concat(calcularTarjetasPorJugador(parts).filter(p => !vivos || vivos.has(p.equipoId)).map(p => ({ ...p, div: d })));
   });
+  const partidos = fuenteSanc.filter(p => DIVS.includes(p.division));
+  const fsAct = DIVS.map(d => porDiv[d].fA).filter(Boolean);
+  const fAct = fsAct.length ? Math.min(...fsAct) : null;
 
-  let html = vivos ? `<p class="muted" style="font-size:12.5px;margin:0 0 10px;">🏆 Playoffs: se muestran sólo los ${vivos.size} equipos que siguen en carrera.</p>` : '';
+  let html = enPlayoffs ? `<p class="muted" style="font-size:12.5px;margin:0 0 10px;">🏆 Primera y Segunda juntas · playoffs: sólo los ${hayVivos} equipos que siguen en carrera.</p>` : `<p class="muted" style="font-size:12.5px;margin:0 0 10px;">Primera y Segunda juntas.</p>`;
 
-  // Bandeja de pagos esperando revisión — arriba de todo, para que no se pasen por alto.
-  // Se listan los de ESTA division arriba, pero abajo se avisa si hay de la otra: si no, se
-  // quedaban invisibles hasta cambiar de division a mano.
-  const pendientesOtraDiv = pagosSancionesCache.filter(p => p.estado === 'pagado' && p.division !== div).length;
-  const pendientesDiv = pagosSancionesCache.filter(p => p.estado === 'pagado' && p.division === div)
+  // Bandeja de pagos esperando revisión (de las dos categorías), arriba de todo.
+  const pendientesDiv = pagosSancionesCache.filter(p => p.estado === 'pagado')
     .sort((a, b) => (a.creadoEn || '').localeCompare(b.creadoEn || ''));
   if (pendientesDiv.length > 0) {
     html += `<div class="sancion-alert" style="background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.28);">
       <strong style="color:var(--warn);">💳 ${pendientesDiv.length} pago${pendientesDiv.length > 1 ? 's' : ''} de sanción esperando aprobación</strong>
       ${pendientesDiv.map(p => `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;">
-        <div style="flex:1;min-width:0;"><strong>${escapeHtml(p.jugadorNombre || p.dni)}</strong> <span class="muted">(${escapeHtml(p.equipoNombre || '-')})</span> — ${fmtPesos(p.montoDeclarado)}</div>
+        <div style="flex:1;min-width:0;"><strong>${escapeHtml(p.jugadorNombre || p.dni)}</strong> <span class="muted">(${escapeHtml(p.equipoNombre || '-')}${p.division ? ' · ' + escapeHtml(p.division) : ''})</span> — ${fmtPesos(p.montoDeclarado)}</div>
         <button class="btn btn-sm btn-primary" onclick="abrirModalRevisarPagoSancion('${p.id}')">Revisar</button>
       </div>`).join('')}
-    </div>`;
-  }
-  if (pendientesOtraDiv > 0) {
-    html += `<div class="sancion-alert" style="background:rgba(251,191,36,.05);border-color:rgba(251,191,36,.22);">
-      <span class="muted" style="font-size:12.5px;">💳 Hay <strong>${pendientesOtraDiv}</strong> pago(s) esperando en la otra división.</span>
     </div>`;
   }
 
@@ -5361,18 +5361,19 @@ function renderSancionesAdmin() {
   // fecha que tiene que cumplir.
   const filas = lista.map(p => {
     const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
-    const items = getEstadoSanciones(p, eq, fAct);
+    const fDiv = porDiv[p.div].fA;
+    const items = getEstadoSanciones(p, eq, fDiv);
     const pendPago = items.map(i => pagoSancionPendiente(p.dni, i.tipo, i.ciclo)).filter(Boolean);
     if (!items.length && !pendPago.length) return null;
     // Fecha que cumple: la primera fecha de bloqueo desde la fecha en juego. Sin dato de fecha
     // (sanción vieja o varias tandas juntas) queda "hasta que se resuelva" = no juega ya.
     const bloq = items.flatMap(i => (i.fechasBloqueo || [null]));
-    const futuras = bloq.filter(f => f != null && (!fAct || f >= fAct)).sort((a, b) => a - b);
-    const cumple = bloq.some(f => f == null) ? (fAct || 0) : (futuras[0] ?? (fAct || 0));
+    const futuras = bloq.filter(f => f != null && (!fDiv || f >= fDiv)).sort((a, b) => a - b);
+    const cumple = bloq.some(f => f == null) ? (fDiv || 0) : (futuras[0] ?? (fDiv || 0));
     return { p, eq, items, pendPago, cumple };
   }).filter(Boolean);
   if (!filas.length) {
-    html += `<p class="empty-state">${vivos ? 'Ningún jugador de los equipos que siguen en carrera está sancionado.' : 'No hay jugadores sancionados.'}</p>`;
+    html += `<p class="empty-state">${enPlayoffs ? 'Ningún jugador de los equipos que siguen en carrera está sancionado.' : 'No hay jugadores sancionados.'}</p>`;
     wrap.innerHTML = html; return;
   }
   // Nombre de cada fecha: la fase de los partidos de esa fecha; si todavía no están creados, la
@@ -5384,6 +5385,21 @@ function renderSancionesAdmin() {
     if (!fs && fAct && f > fAct && faseDe(fAct)) fs = ORDEN_FASES[ORDEN_FASES.indexOf(faseDe(fAct)) + (f - fAct)] || null;
     return `Fecha ${f}${fs ? ' · ' + FASE_LABEL[fs] : ''}`;
   };
+  // "Semifinales" / "la Final" / "la fecha 15": para decir en criollo qué juega y qué cumple.
+  const faseTxt = f => {
+    let fs = faseDe(f);
+    if (!fs && fAct && f > fAct && faseDe(fAct)) fs = ORDEN_FASES[ORDEN_FASES.indexOf(faseDe(fAct)) + (f - fAct)] || null;
+    return fs === 'final' ? 'la Final' : fs ? FASE_LABEL[fs] : 'la fecha ' + f;
+  };
+  // Pago de una roja: qué fecha juega y cuál cumple (pedido del usuario: "pagó: juega
+  // semifinales, cumple en la final").
+  const textoPago = (p, i) => {
+    if (i.tipo !== 'roja' || !p.fechaRoja || !i.fechasBloqueo || !i.fechasBloqueo[0]) return `Pagó ${fmtPesos(i.monto)}`;
+    const N = Number(p.fechaRoja), cumple = i.fechasBloqueo[0], juega = cumple === N + 2 ? N + 1 : N + 2;
+    return cumple === N + 2
+      ? `Pagó ${fmtPesos(i.monto)}: juega ${faseTxt(juega)}, cumple en ${faseTxt(cumple)}`
+      : `Pagó ${fmtPesos(i.monto)}: cumple en ${faseTxt(cumple)}, juega ${faseTxt(juega)}`;
+  };
   const motivo = (p, i) => {
     if (i.tipo === 'roja') return `🟥 Roja directa${p.fechaRoja ? ' (fecha ' + p.fechaRoja + ')' : ''}`;
     if (i.tipo === 'doble') { const fd = (p.fechasDobles || []).slice().sort((a, b) => a - b).pop(); return `🟨🟨 Doble amarilla${fd ? ' (fecha ' + fd + ')' : ''}`; }
@@ -5391,23 +5407,24 @@ function renderSancionesAdmin() {
     return `🟨 ${n}ª amarilla${fa[n - 1] ? ' (fecha ' + fa[n - 1] + ')' : ''} · amarillas en fechas ${fa.join(', ')}`;
   };
   const grupos = {};
+  filas.sort((a, b) => a.p.div.localeCompare(b.p.div) || String(a.eq.nombre || '').localeCompare(String(b.eq.nombre || '')));
   filas.forEach(f => { (grupos[f.cumple] = grupos[f.cumple] || []).push(f); });
   Object.keys(grupos).map(Number).sort((a, b) => a - b).forEach(f => {
     const hoy = fAct && f === fAct;
     html += `<div class="sanc-grupo ${hoy ? 'hoy' : ''}">
       <div class="sanc-grupo-head"><span>${escapeHtml(nombreFecha(f || fAct || 0))}</span><b>${hoy ? '🚫 NO JUEGAN ESTA FECHA' : '⏭ JUEGAN LA ' + (fAct || '') + ' · CUMPLEN ESTA'}</b></div>`;
     grupos[f].forEach(({ p, eq, items, pendPago }) => {
-      const pagos = items.filter(i => i.desc.startsWith('Pagó')).map(i => `<div class="sanc-pago">💳 ${escapeHtml(i.desc.split(' — ')[0])}</div>`).join('');
+      const pagos = items.filter(i => i.desc.startsWith('Pagó')).map(i => `<div class="sanc-pago">💳 ${escapeHtml(textoPago(p, i))}</div>`).join('');
       html += `<div class="sanc-fila">
         <div style="flex:1;min-width:0;">
-          <div class="sancion-nombre">${escapeHtml(p.nombre)} <span class="sancion-equipo" style="display:inline;">· ${escapeHtml(eq.nombre || '-')}</span></div>
+          <div class="sancion-nombre"><span class="sanc-div ${p.div === 'Segunda' ? 'seg' : 'pri'}">${p.div}</span>${escapeHtml(p.nombre)} <span class="sancion-equipo" style="display:inline;">· ${escapeHtml(eq.nombre || '-')}</span></div>
           ${items.map(i => `<div class="sanc-motivo">${motivo(p, i)}</div>`).join('')}
           ${pagos}
           ${pendPago.map(pg => `<div class="sanc-pago" style="color:var(--warn);">⏳ Mandó un pago de ${fmtPesos(pg.montoDeclarado)} sin revisar</div>`).join('')}
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
           ${pendPago.map(pg => `<button class="btn btn-sm" style="background:rgba(251,191,36,.18);color:var(--warn);border-color:rgba(251,191,36,.4);" onclick="abrirModalRevisarPagoSancion('${pg.id}')">💳 Revisar pago</button>`).join('')}
-          ${items.length ? `<button class="btn btn-sm" onclick="abrirModalGestionSancion('${p.equipoId}','${p.dni}')">Gestionar</button>` : ''}
+          ${items.length ? `<button class="btn btn-sm" onclick="abrirModalGestionSancion('${p.equipoId}','${p.dni}','${p.div}')">Gestionar</button>` : ''}
         </div>
       </div>`;
     });
@@ -5421,9 +5438,10 @@ function renderSancionesAdmin() {
 // comillas dobles que agrega JSON.stringify cerraban el atributo, el navegador se quedaba
 // con `abrirModalGestionSancion('eq','dni',` y el botón "Gestionar" no hacía absolutamente
 // nada al tocarlo. Nunca funcionó — cualquier nombre dispara el corte.
-function abrirModalGestionSancion(equipoId, dni) {
+function abrirModalGestionSancion(equipoId, dni, div) {
   const eq = equiposCacheAdmin.find(e => e.id === equipoId) || {};
-  const partidos = partidosCacheAdmin.filter(p => p.division === state.adminDivisionActiva);
+  const fuente = partidosTotalCache.length ? partidosTotalCache : partidosCacheAdmin;
+  const partidos = fuente.filter(p => p.division === (div || eq.division || state.adminDivisionActiva));
   const player = calcularTarjetasPorJugador(partidos).find(p => p.dni === dni && p.equipoId === equipoId);
   if (!player) { showToast('No se encontró al jugador en esta división.', 'error'); return; }
   const items = getEstadoSanciones(player, eq, fechaEnJuego(partidos));
@@ -8318,6 +8336,7 @@ function cargarPartidosTotal() {
     renderFixtureTotal();
     renderEnVivoAdmin();
     renderEnVivoPublico();
+    if (state.admin && document.getElementById('sanciones-admin-content')) renderSancionesAdmin();
   }, e => console.error(e));
 }
 function detenerPartidosTotal() { if (partidosTotalUnsub) { partidosTotalUnsub(); partidosTotalUnsub = null; } }
@@ -10529,7 +10548,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '122';
+const APP_VERSION = '123';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
