@@ -495,6 +495,17 @@ body.po-flyer.po-segunda,body.po-flyer.po-segunda #screen-partido.theme-segunda{
 body.po-flyer::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,2,4,.38),rgba(2,2,4,.62) 40%,rgba(2,2,4,.88) 75%,rgba(2,2,4,.95)),url('assets/bg-flyer-primera-v.jpg') center 12%/cover no-repeat;}
 body.po-flyer.po-segunda::before{background:linear-gradient(180deg,rgba(6,2,1,.38),rgba(6,2,1,.62) 40%,rgba(6,2,1,.88) 75%,rgba(6,2,1,.95)),url('assets/bg-flyer-segunda-v.jpg') center 12%/cover no-repeat;}
 body.po-flyer .ambient{display:none;}
+/* Cancha con las DOS categorías (2026-11-28: semis y finales en una sola cancha). Fondo con las
+   dos copas y cada partido con el color de su categoría. */
+body.po-flyer.po-mixto::before{background:linear-gradient(180deg,rgba(2,2,4,.55),rgba(2,2,4,.80) 45%,rgba(2,2,4,.94)),url('assets/bg-flyer-primera-v.jpg') left 12%/52% auto no-repeat,url('assets/bg-flyer-segunda-v.jpg') right 12%/52% auto no-repeat,#04070a;}
+.match-card.div-primera{--dc:#22d3ee;} .match-card.div-segunda{--dc:#FB923C;}
+.match-card.div-primera,.match-card.div-segunda{border-color:color-mix(in srgb,var(--dc) 38%,transparent)!important;background:linear-gradient(110deg,color-mix(in srgb,var(--dc) 14%,transparent),rgba(0,0,0,.42) 62%);}
+.match-card.div-primera::before,.match-card.div-segunda::before{background:var(--dc);width:4px;box-shadow:0 0 12px var(--dc);}
+.match-card.div-primera .mc-hora,.match-card.div-segunda .mc-hora{color:var(--dc);}
+.mc-div-chip{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-bottom:5px;color:var(--dc);background:color-mix(in srgb,var(--dc) 18%,transparent);border:1px solid color-mix(in srgb,var(--dc) 50%,transparent);}
+.po-banner.mixto{border-color:rgba(255,255,255,.18);background:linear-gradient(110deg,rgba(34,211,238,.18),rgba(0,0,0,.55) 45%,rgba(0,0,0,.55) 55%,rgba(251,146,60,.20));}
+.po-banner.mixto .po-banner-cup{height:96px;}
+.po-banner.mixto .po-banner-eye b{font-weight:900;}
 body.po-flyer .topbar,body.po-flyer .partido-header{background:rgba(3,3,6,.74);border-bottom:1px solid color-mix(in srgb,var(--cyan) 35%,transparent);}
 body.po-flyer .topbar-title{font-family:var(--po-font);font-style:italic;font-weight:900;font-stretch:62%;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:.01em;}
 body.po-flyer .ph-goles,body.po-flyer .score-num,body.po-flyer .mc-hora{font-family:var(--po-font);font-style:italic;font-weight:900;font-stretch:62%;}
@@ -801,7 +812,7 @@ hr.div{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;}
 <!-- Indicador de versión visible -- agregado el 22/08 en pleno incidente en producción,
      porque no había forma de confirmar por captura si una tablet ya había bajado el deploy
      nuevo o seguía con JS viejo en caché. Bumpear el texto acá junto con CACHE en sw.js. -->
-<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v114</div>
+<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v120</div>
 <div id="offline-bar">⚠ Sin conexión · Los cambios se guardarán cuando vuelva la señal</div>
 
 <!-- Aviso de la organización -- flota arriba de CUALQUIER pantalla sin taparla ni bloquearla
@@ -1374,13 +1385,17 @@ async function cargarDivisionesCanchas(){
     deHoy.forEach(p=>{
       const c=Number(p.cancha);
       if(!c||!p.division)return;
-      if(!byCancha[c])byCancha[c]={div:p.division,zonas:[]};
+      if(!byCancha[c])byCancha[c]={div:p.division,divs:[],zonas:[]};
+      if(!byCancha[c].divs.includes(p.division))byCancha[c].divs.push(p.division);
       if(p.zona&&!byCancha[c].zonas.includes(p.zona))byCancha[c].zonas.push(p.zona);
     });
     document.querySelectorAll('.cancha-btn').forEach((btn,i)=>{
       const cancha=i+1;const info=byCancha[cancha];
       const el=btn.querySelector('.c-div');if(!el)return;
-      if(info){
+      if(info&&info.divs.length>1){
+        el.innerHTML='<span style="color:#22d3ee">Primera</span> + <span style="color:#FB923C">Segunda</span>';
+        el.style.color='';
+      }else if(info){
         const esP=info.div.toLowerCase().includes('primera');
         const zonaStr=info.zonas.length>0?(' · Zona '+info.zonas.slice().sort().join('/')):'';
         el.textContent=info.div+zonaStr;
@@ -1389,9 +1404,13 @@ async function cargarDivisionesCanchas(){
     });
     // Estética de la categoría: si hoy juega una sola división, ya desde la elección de cancha;
     // si juegan las dos, se define al tocar la cancha (selCancha).
-    _divPorCancha={};Object.keys(byCancha).forEach(c=>{_divPorCancha[c]=byCancha[c].div;});
+    _divPorCancha={};_mixtoPorCancha={};Object.keys(byCancha).forEach(c=>{_divPorCancha[c]=byCancha[c].div;_mixtoPorCancha[c]=byCancha[c].divs.length>1;});
     const divsHoy=[...new Set(Object.values(_divPorCancha))];
-    aplicarTemaFlyer(st.cancha&&_divPorCancha[st.cancha]?_divPorCancha[st.cancha]:(divsHoy.length===1?divsHoy[0]:'Primera'));
+    const canchasHoy=Object.keys(byCancha);
+    // Una sola cancha con las dos categorías: fondo mixto (las dos copas) desde la elección de cancha.
+    const cMix=st.cancha&&_mixtoPorCancha[st.cancha]?st.cancha:(canchasHoy.length===1&&_mixtoPorCancha[canchasHoy[0]]?canchasHoy[0]:null);
+    if(cMix){aplicarTemaFlyer('Primera');document.body.classList.add('po-mixto');}
+    else aplicarTemaFlyer(st.cancha&&_divPorCancha[st.cancha]?_divPorCancha[st.cancha]:(divsHoy.length===1?divsHoy[0]:'Primera'));
   }catch(e){console.error('cargarDivisionesCanchas:',e);toast('Error cargando partidos: '+(e.message||e.code||e),5000);}
 }
 async function confirmarPlanillero(){
@@ -1422,6 +1441,7 @@ function nombreConVentaja(p,lado){
 }
 function aplicarTemaFlyer(division){
   const b=document.body,on=!!division,seg=String(division||'').toLowerCase().includes('segunda');
+  b.classList.remove('po-mixto');
   b.classList.toggle('po-flyer',on);b.classList.toggle('po-segunda',on&&seg);
 }
 // ── Tanda de penales, patada por patada ──────────────────────────────────────
@@ -1495,10 +1515,11 @@ function pulsarMarcador(side){
   setTimeout(()=>el.classList.remove('flash'),600);
 }
 
-let _divPorCancha={};
+let _divPorCancha={},_mixtoPorCancha={};
 function selCancha(n){
   st.cancha=n;
-  if(_divPorCancha[n])aplicarTemaFlyer(_divPorCancha[n]);
+  if(_mixtoPorCancha[n]){aplicarTemaFlyer('Primera');document.body.classList.add('po-mixto');}
+  else if(_divPorCancha[n])aplicarTemaFlyer(_divPorCancha[n]);
   document.querySelectorAll('.cancha-btn').forEach((b,i)=>b.classList.toggle('selected',i+1===n));
   document.getElementById('cancha-err').style.display='none';
 }
@@ -1708,12 +1729,26 @@ async function cargarLista(){
     partidos.sort((a,b)=>horarioAMin(a.horario)-horarioAMin(b.horario));
     // Banner de división
     const divisionCancha=partidos.length?(partidos[0].division||''):'';
-    if(divisionCancha) cargarTarjetasDivision(divisionCancha); // dispara en paralelo, no bloquea el render de la lista — para cuando se abra una alineación ya está (o quedó cacheado offline)
+    // Las dos categorías en la misma cancha (semis/finales 2026-11-28): banner con las dos y cada
+    // partido con su color. Antes todo salía con la categoría del primer partido.
+    const divsCancha=[...new Set(partidos.map(p=>p.division).filter(Boolean))];
+    const mixto=divsCancha.length>1;
+    divsCancha.forEach(d=>cargarTarjetasDivision(d)); // dispara en paralelo, no bloquea el render de la lista — para cuando se abra una alineación ya está (o quedó cacheado offline)
     const esPrimera=divisionCancha.toLowerCase().includes('primera');
     const esSegunda=divisionCancha.toLowerCase().includes('segunda');
     const colorDiv=esSegunda?'var(--orange)':'var(--cyan)';
     aplicarTemaFlyer(divisionCancha);
-    if(divisionCancha&&fechaActiva!=null&&partidos[0]&&partidos[0].fase){
+    document.body.classList.toggle('po-mixto',mixto);
+    if(mixto){document.body.classList.remove('po-segunda');}
+    if(mixto&&fechaActiva!=null&&partidos[0]&&partidos[0].fase){
+      const fl=(FASE_LABEL[partidos[0].fase]||partidos[0].fase).split(' ');
+      body.innerHTML+=`<div class="po-banner mixto">
+        <img class="po-banner-cup" src="assets/copa-primera-neon.webp" onerror="this.style.display='none'">
+        <div style="flex:1;text-align:center;"><div class="po-banner-eye"><b style="color:#22d3ee">Primera</b> y <b style="color:#FB923C">Segunda</b> · Cancha ${st.cancha}</div>
+        <div class="po-banner-tit">${esc(fl[0])}${fl.length>1?`<span>${esc(fl.slice(1).join(' '))}</span>`:''}</div>
+        <div class="po-banner-sub">Torneo Clausura · Playoffs</div></div>
+        <img class="po-banner-cup" src="assets/copa-segunda-neon.webp" onerror="this.style.display='none'"></div>`;
+    }else if(divisionCancha&&fechaActiva!=null&&partidos[0]&&partidos[0].fase){
       const fl=(FASE_LABEL[partidos[0].fase]||partidos[0].fase).split(' ');
       body.innerHTML+=`<div class="po-banner">
         <img class="po-banner-cup" src="assets/copa-${esSegunda?'segunda':'primera'}-neon.webp" onerror="this.style.display='none'">
@@ -1737,10 +1772,12 @@ async function cargarLista(){
     // (lo corta abrirPartido()), que es lo correcto: esa planilla ya está firmada.
     partidos.forEach(p=>{
       const estado=p.estado||'pendiente';
-      body.innerHTML+=`<div class="match-card estado-${estado}" id="card-${p.id}" onclick="confirmarAbrirPartido('${p.id}',this)">
+      const dcl=mixto?(String(p.division||'').toLowerCase().includes('segunda')?'div-segunda':'div-primera'):'';
+      body.innerHTML+=`<div class="match-card estado-${estado} ${dcl}" id="card-${p.id}" onclick="confirmarAbrirPartido('${p.id}',this)">
 <div style="display:flex;align-items:center;gap:12px;">
   <div class="mc-hora">${p.horario||'--:--'}</div>
   <div style="flex:1;">
+    ${mixto?`<div class="mc-div-chip">${esc(p.division||'')}</div>`:''}
     <div class="mc-teams">${esc(p.equipoLocalNombre)}<span class="mc-vs">vs</span>${esc(p.equipoVisitanteNombre)}</div>
     <div class="mc-fecha">${p.fase?(FASE_LABEL[p.fase]||p.fase):p.interzonal?'⚔ Interzonal':'Zona '+(p.zona||'—')}</div>
     ${['pendiente','alineacion'].includes(estado)?`<div class="mc-ali">${[['local','alineacionLocal',p.equipoLocalNombre],['visitante','alineacionVisitante',p.equipoVisitanteNombre]].map(([l,c,n])=>(p[c]||[]).length?`<span class="ok">✅ ${esc(n)}: planilla lista</span>`:`<span class="no">⏳ ${esc(n)}: falta planilla</span>`).join('')}</div>`:''}
