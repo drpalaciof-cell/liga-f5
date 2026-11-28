@@ -389,14 +389,30 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .ph-div-badge{display:flex;align-items:center;gap:4px;}
 .ph-div-logo{height:20px;width:auto;object-fit:contain;}
 .ph-div-nombre{font-size:9px;font-weight:800;color:#fff;letter-spacing:1px;text-transform:uppercase;}
-#ph-crono{font-variant-numeric:tabular-nums;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:34px;line-height:1;color:#000;background:#fff;padding:6px 12px;border-radius:4px;letter-spacing:1px;cursor:pointer;min-width:118px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.45);margin-left:6px;flex-shrink:0;}
+/* ── Marcador estilo TV ── */
+.sb{--sb1:#071f2b;--sb2:#0b4a5e;--sbac:#22d3ee;display:flex;align-items:stretch;height:58px;border-radius:4px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.6);font-family:Arial,Helvetica,sans-serif;}
+.sb.seg{--sb1:#2a0e03;--sb2:#7a2e0b;--sbac:#FB923C;}
+.sb-cat{flex-shrink:0;width:58px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:2px solid var(--sbac);}
+.sb-cat img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 6px var(--sbac));}
+.sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:126px;padding:0 12px;}
+#ph-crono,#sb-clock-ph{font-variant-numeric:tabular-nums;font-weight:900;font-size:34px;line-height:1;color:#0a0f1a;letter-spacing:1px;cursor:pointer;white-space:nowrap;}
+#sb-clock-ph{color:#9aa3ad;cursor:default;}
+#ph-crono:not([style*="none"])+#sb-clock-ph{display:none;}
+#ph-crono.pausado{color:#c62828;}
+.sb-bar{display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(90deg,var(--sb1),var(--sb2) 50%,var(--sb1));}
+.sb-team{display:flex;align-items:center;justify-content:center;width:50px;}
+.sb-bar .ph-esc{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));}
+.sb-abbr{color:#fff;font-size:18px;font-weight:900;letter-spacing:1px;}
+.sb-goal{color:#fff;font-weight:900;font-size:34px;line-height:1;min-width:26px;text-align:center;font-variant-numeric:tabular-nums;}
+.sb-sep{width:2px;height:30px;background:color-mix(in srgb,var(--sbac) 70%,transparent);border-radius:2px;}
+.sb-stripe{width:8px;background:var(--sbac);}
 #ph-crono.pausado{color:#c62828;}
 .btn-crono{display:inline-block;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:13px;letter-spacing:.8px;white-space:nowrap;
   color:#fff;background:#d32f2f;border:1.5px solid #ff8a80;box-shadow:0 3px 12px rgba(211,47,47,.5);}
 .btn-crono:active{transform:scale(.96);}
 .btn-crono.reanudar{background:#2e7d32;border-color:#b9f6ca;box-shadow:0 3px 14px rgba(46,125,50,.6);animation:cronoPulso 1.2s ease-in-out infinite;}
 @keyframes cronoPulso{0%,100%{box-shadow:0 3px 14px rgba(46,125,50,.5)}50%{box-shadow:0 0 0 5px rgba(46,125,50,.35),0 3px 18px rgba(46,125,50,.9)}}
-@media(max-width:640px){.ph-team{display:none;}.partido-header .ph-esc{width:34px;height:34px;}.ph-score{gap:5px;}#ph-crono{font-size:22px;min-width:0;padding:5px 8px;margin-left:2px;}.ph-goles{font-size:26px;}.btn-crono{font-size:11px;padding:6px 10px;}.partido-header{gap:5px;padding:8px;}}
+@media(max-width:640px){.ph-div-badge{display:none!important;}.sb{height:42px;}.sb-cat{width:38px;}.sb-cat img{width:30px;height:30px;}.sb-clock{min-width:0;padding:0 6px;}#ph-crono,#sb-clock-ph{font-size:20px;letter-spacing:0;}.sb-bar{gap:5px;padding:0 6px;}.sb-team{width:28px;}.sb-bar .ph-esc{width:28px;height:28px;}.sb-goal{font-size:24px;min-width:16px;}.sb-stripe{width:5px;}.btn-crono{font-size:18px;padding:5px 14px;}.btn-crono .bc-txt{display:none;}.ph-periodo{font-size:8px;padding:2px 6px;}.partido-header{gap:5px;padding:8px;}}
 .ph-periodo{font-size:9px;font-weight:800;color:var(--cyan);background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.22);padding:3px 9px;border-radius:10px;white-space:nowrap;letter-spacing:.5px;}
 
 /* ── FALTAS BAR ── */
@@ -820,7 +836,7 @@ hr.div{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;}
 <!-- Indicador de versión visible -- agregado el 22/08 en pleno incidente en producción,
      porque no había forma de confirmar por captura si una tablet ya había bajado el deploy
      nuevo o seguía con JS viejo en caché. Bumpear el texto acá junto con CACHE en sw.js. -->
-<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v126</div>
+<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v127</div>
 <div id="offline-bar">⚠ Sin conexión · Los cambios se guardarán cuando vuelva la señal</div>
 
 <!-- Aviso de la organización -- flota arriba de CUALQUIER pantalla sin taparla ni bloquearla
@@ -971,18 +987,25 @@ hr.div{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;}
   <!-- COMPACT HEADER: back + marcador + período + división -->
   <div class="partido-header">
     <button class="topbar-back" onclick="cargarLista()">←</button>
+    <!-- Marcador estilo transmisión de TV (pedido del usuario, 2026-11-28, con la placa de la
+         Champions de referencia): [escudo de la categoría][reloj][escudo local  0 | 0  escudo
+         visitante], con los colores de Primera (cian) o Segunda (naranja). Los nombres siguen
+         en el DOM (los usa el resto del código) pero ocultos: van en las columnas. -->
     <div class="ph-score">
-      <span class="ph-team" id="ph-local-nombre">LOCAL</span>
-      <img class="ph-esc" id="ph-local-escudo" src="" onerror="this.style.display='none'" style="display:none">
-      <div class="ph-goles">
-        <span class="ph-gol-num" id="ph-local-goles">0</span>
-        <span class="ph-sep">:</span>
-        <span class="ph-gol-num" id="ph-visitante-goles">0</span>
+      <span class="ph-team" id="ph-local-nombre" hidden>LOCAL</span>
+      <span class="ph-team right" id="ph-visitante-nombre" hidden>VISITANTE</span>
+      <div class="sb" id="scorebug">
+        <div class="sb-cat"><img id="sb-cat-logo" src="assets/shield-primera.png" alt=""></div>
+        <div class="sb-clock"><span id="ph-crono" onclick="abrirModalCorregirCrono()" style="display:none;" title="Tocar para corregir el tiempo"></span><span id="sb-clock-ph">00:00</span></div>
+        <div class="sb-bar">
+          <span class="sb-team"><img class="ph-esc" id="ph-local-escudo" src="" onerror="this.style.display='none';this.nextElementSibling.style.display=''" style="display:none"><b class="sb-abbr" id="sb-local-abbr">LOC</b></span>
+          <span class="sb-goal ph-gol-num" id="ph-local-goles">0</span>
+          <span class="sb-sep"></span>
+          <span class="sb-goal ph-gol-num" id="ph-visitante-goles">0</span>
+          <span class="sb-team"><img class="ph-esc" id="ph-visitante-escudo" src="" onerror="this.style.display='none';this.nextElementSibling.style.display=''" style="display:none"><b class="sb-abbr" id="sb-visitante-abbr">VIS</b></span>
+        </div>
+        <div class="sb-stripe"></div>
       </div>
-      <img class="ph-esc" id="ph-visitante-escudo" src="" onerror="this.style.display='none'" style="display:none">
-      <span class="ph-team right" id="ph-visitante-nombre">VISITANTE</span>
-      <!-- Reloj al lado del marcador, estilo transmisión de TV (Libertadores/Champions). -->
-      <span id="ph-crono" onclick="abrirModalCorregirCrono()" style="display:none;" title="Tocar para corregir el tiempo"></span>
     </div>
     <div class="ph-right">
       <div class="ph-div-badge" id="ph-division-badge" style="display:none">
@@ -2362,6 +2385,7 @@ function actualizarEscudos(){
       const img=document.getElementById(id);
       if(img&&url){img.src=url;img.style.display='';}
     });
+    const ab=document.getElementById('sb-'+side+'-abbr');if(ab)ab.style.display=url?'none':'';
   });
 }
 function irAPartido(){
@@ -2374,6 +2398,16 @@ function irAPartido(){
   document.getElementById('col-local-header').textContent=nombreConVentaja(p,'local');
   document.getElementById('col-visitante-header').textContent=nombreConVentaja(p,'visitante');
   actualizarEscudos();
+  // Marcador TV: colores y escudo de la categoría + siglas por si un equipo no tiene escudo.
+  const sb=document.getElementById('scorebug');
+  if(sb){
+    const esSeg=String(p.division||'').toLowerCase().includes('segunda');
+    sb.classList.toggle('seg',esSeg);
+    document.getElementById('sb-cat-logo').src='assets/shield-'+(esSeg?'segunda':'primera')+'.png';
+    const sigla=n=>String(n||'').replace(/\b(F\.?C\.?|CLUB|DEPORTIVO)\b/gi,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase()||String(n||'').slice(0,3).toUpperCase();
+    document.getElementById('sb-local-abbr').textContent=sigla(p.equipoLocalNombre);
+    document.getElementById('sb-visitante-abbr').textContent=sigla(p.equipoVisitanteNombre);
+  }
   // División en el header
   const div=(p.division||'').trim();
   const divKey=div.toLowerCase().includes('primera')?'primera':div.toLowerCase().includes('segunda')?'segunda':'';
@@ -2501,7 +2535,7 @@ function actualizarBotonPausa(){
   btn.style.display=enJuego?'':'none';
   if(!enJuego)return;
   const pausado=!!(p&&p.pausaActiva);
-  btn.textContent=pausado?'▶ REANUDAR':'⏸ DETENER';
+  btn.innerHTML=pausado?'▶<span class="bc-txt"> REANUDAR</span>':'⏸<span class="bc-txt"> DETENER</span>';
   btn.classList.toggle('reanudar',pausado);
 }
 function togglePausaCronometro(){
