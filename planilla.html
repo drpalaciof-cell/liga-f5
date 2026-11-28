@@ -434,8 +434,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
   border-bottom:1px solid rgba(255,255,255,0.09);
   background:rgba(255,255,255,0.025);
 }
-.col-ctrl-head{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:7px;}
-.col-ctrl-esc{width:30px;height:30px;object-fit:contain;border-radius:5px;flex-shrink:0;}
+.col-ctrl-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:9px;}
+/* Escudos grandes (pedido del usuario, 2026-11-28). */
+.col-ctrl-esc{width:92px;height:92px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));}
+.ph-esc{width:54px;height:54px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));}
 .col-ctrl-nombre{
   font-size:12px;font-weight:800;color:#fff;
   text-transform:uppercase;letter-spacing:.5px;
@@ -812,7 +814,7 @@ hr.div{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;}
 <!-- Indicador de versión visible -- agregado el 22/08 en pleno incidente en producción,
      porque no había forma de confirmar por captura si una tablet ya había bajado el deploy
      nuevo o seguía con JS viejo en caché. Bumpear el texto acá junto con CACHE en sw.js. -->
-<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v123</div>
+<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(255,255,255,.3);z-index:999;pointer-events:none;">v124</div>
 <div id="offline-bar">⚠ Sin conexión · Los cambios se guardarán cuando vuelva la señal</div>
 
 <!-- Aviso de la organización -- flota arriba de CUALQUIER pantalla sin taparla ni bloquearla
@@ -965,11 +967,13 @@ hr.div{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;}
     <button class="topbar-back" onclick="cargarLista()">←</button>
     <div class="ph-score">
       <span class="ph-team" id="ph-local-nombre">LOCAL</span>
+      <img class="ph-esc" id="ph-local-escudo" src="" onerror="this.style.display='none'" style="display:none">
       <div class="ph-goles">
         <span class="ph-gol-num" id="ph-local-goles">0</span>
         <span class="ph-sep">:</span>
         <span class="ph-gol-num" id="ph-visitante-goles">0</span>
       </div>
+      <img class="ph-esc" id="ph-visitante-escudo" src="" onerror="this.style.display='none'" style="display:none">
       <span class="ph-team right" id="ph-visitante-nombre">VISITANTE</span>
     </div>
     <div class="ph-right">
@@ -2347,8 +2351,10 @@ function actualizarEscudos(){
   if(!st.partido)return;
   ['local','visitante'].forEach(side=>{
     const url=side==='local'?st.partido.equipoLocalEscudo:st.partido.equipoVisitanteEscudo;
-    const img=document.getElementById('col-'+side+'-escudo');
-    if(img&&url){img.src=url;img.style.display='';}
+    ['col-'+side+'-escudo','ph-'+side+'-escudo'].forEach(id=>{
+      const img=document.getElementById(id);
+      if(img&&url){img.src=url;img.style.display='';}
+    });
   });
 }
 function irAPartido(){
