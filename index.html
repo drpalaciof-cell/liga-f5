@@ -2894,7 +2894,12 @@ function fechaEnJuego(partidos) {
     .filter(p => !p.jugado && !esFechaPostergada(p.numeroFecha, p.division))
     .map(p => Number(p.numeroFecha))
     .filter(f => !isNaN(f));
-  return pend.length ? Math.min(...pend) : null;
+  if (pend.length) return Math.min(...pend);
+  // Sin partidos pendientes (ej. entre una ronda de playoffs y la creación de la siguiente) se
+  // toma la fecha que viene. Antes devolvía null y con eso NINGUNA sanción se levantaba sola:
+  // volvían a aparecer como activas suspensiones ya cumplidas (caso Franjamigos, 2026-11-28).
+  const jugadas = (partidos || []).filter(p => p.jugado).map(p => Number(p.numeroFecha)).filter(f => !isNaN(f) && f > 0);
+  return jugadas.length ? Math.max(...jugadas) + 1 : null;
 }
 
 /**
@@ -5120,6 +5125,14 @@ function calcularTarjetasPorJugador(partidos) {
       else { r.amarillas++; if (F) r.fechasAmarillas.push(F); }
     });
   });
+  // En qué fechas estuvo en la planilla (alineación). Sirve para saber si una tanda de 3
+  // amarillas se CUMPLIÓ (no figura en la fecha siguiente) o se PAGÓ (jugó igual).
+  partidos.filter(p => p.jugado).forEach(p => {
+    const F = Number(p.numeroFecha) || 0;
+    [...(p.alineacionLocal || []), ...(p.alineacionVisitante || [])].forEach(j => {
+      const r = j && map[j.dni]; if (r && F) (r.fechasJugadas = r.fechasJugadas || []).push(F);
+    });
+  });
   return Object.values(map).filter(p => p.amarillas > 0 || p.rojas > 0 || p.expulsiones > 0)
     .sort((a, b) => {
       const aS = a.amarillas >= 3 || a.rojas > 0 || a.expulsiones > 0;
@@ -5149,6 +5162,30 @@ const sancionKey = (dni, tipo, ciclo) => `${dni}|${tipo}|${ciclo || 1}`;
  * Sin `fechaActual` (o sin la fecha de la tarjeta, en datos viejos) se mantiene el criterio
  * seguro de antes: sigue sancionado hasta que alguien lo destrabe.
  */
+/** Tandas de 3 amarillas que todavía no están saldadas. Recorre las tandas en orden:
+ *  - Fecha de cumplimiento (la siguiente a la 3ª amarilla) ya pasada: saldada. Si jugó esa fecha
+ *    fue porque pagó (consume un pago registrado); si no figura, la cumplió (consume un "cumplió").
+ *  - Fecha de cumplimiento actual o futura: la salda un pago/cumplió registrado que sobre; si no
+ *    hay, queda pendiente. */
+function tandasAmarillasPendientes(player, pagadas, cumplidas, fechaActual) {
+  const fa = (player.fechasAmarillas || []).slice().sort((a, b) => a - b);
+  const tandas = Math.floor((player.amarillas || 0) / 3);
+  const jugo = new Set(player.fechasJugadas || []);
+  let pagLeft = pagadas.filter(p => p.dni === player.dni && p.tipo === 'amarillas').length;
+  let cumLeft = cumplidas.filter(p => p.dni === player.dni && p.tipo === 'amarillas').length;
+  const F = Number(fechaActual) || 0, pend = [];
+  for (let k = 1; k <= tandas; k++) {
+    const NA = fa[3 * k - 1] || 0;
+    if (F && NA && NA + 1 < F) {
+      if (jugo.has(NA + 1)) { if (pagLeft) pagLeft--; } else if (cumLeft) cumLeft--;
+      continue;
+    }
+    if (pagLeft) { pagLeft--; continue; }
+    if (cumLeft) { cumLeft--; continue; }
+    pend.push({ ciclo: k, NA });
+  }
+  return pend;
+}
 function getEstadoSanciones(player, eq, fechaActual) {
   const pagadas = eq.sancionesPagadas || [];
   const cumplidas = eq.sancionesCumplidas || [];
@@ -5222,30 +5259,23 @@ function getEstadoSanciones(player, eq, fechaActual) {
     });
   }
 
-  // 3 amarillas acumuladas: 1 fecha por ciclo. Pagando $5.000 queda habilitado.
+  // 3 amarillas acumuladas: 1 fecha por tanda de 3. Pagando $5.000 queda habilitado.
+  // Cada tanda se salda sola cuando pasa la fecha siguiente a la 3ª amarilla: si no figura en
+  // la planilla de esa fecha la CUMPLIÓ, si figura la PAGÓ. Después el conteo arranca de nuevo
+  // (la próxima suspensión es a las 6, a las 9...). Antes sólo se miraba la primera tanda: a las
+  // 6 amarillas, con la primera cumplida sin marcar, quedaba "2 fechas pendientes" para siempre.
   if (player.amarillas >= 3) {
-    const ciclos = Math.floor(player.amarillas / 3);
-    const nPag = pagadas.filter(p => p.dni === player.dni && p.tipo === 'amarillas').length;
-    const nCum = cumplidas.filter(p => p.dni === player.dni && p.tipo === 'amarillas').length;
-    if (nPag + nCum < ciclos) {
-      const pend = ciclos - nPag - nCum;
-      // El ciclo se cierra con la 3ª amarilla de la tanda, y se cumple en la fecha siguiente
-      // a ésa. Igual que la doble: así la suspensión se levanta sola al pasar esa fecha.
-      const fa = (player.fechasAmarillas || []).slice().sort((a, b) => a - b);
-      const idx = (nPag + nCum + 1) * 3 - 1;        // la 3ª amarilla del ciclo pendiente
-      const NA = fa.length > idx ? fa[idx] : 0;
+    const pend = tandasAmarillasPendientes(player, pagadas, cumplidas, fechaActual);
+    if (pend.length) {
+      const t = pend[0], NA = t.NA;
       items.push({
-        // `ciclo` = qué tanda de 3 amarillas es la que está pendiente ahora. A las 6 amarillas
-        // son dos sanciones distintas y hay que poder pagarlas por separado.
-        tipo: 'amarillas', ciclo: nPag + nCum + 1, monto: SANCION_MONTOS.amarillas,
+        tipo: 'amarillas', ciclo: t.ciclo, monto: SANCION_MONTOS.amarillas,
         label: '🟨 Acumulación de amarillas',
-        // Sólo se levanta sola si queda UNA tanda pendiente: con dos, cumplir una fecha no
-        // alcanza y hay que seguir contando desde la siguiente.
-        fechasBloqueo: (NA && pend === 1) ? [NA + 1] : null,
-        desc: pend > 1
-          ? `${pend} fechas de suspensión pendientes (${pend} tandas de 3 amarillas) · Pagar $5.000 habilita una`
+        fechasBloqueo: (NA && pend.length === 1) ? [NA + 1] : null,
+        desc: pend.length > 1
+          ? `${pend.length} fechas de suspensión pendientes (${pend.length} tandas de 3 amarillas) · Pagar $5.000 habilita una`
           : (NA
-              ? `Llegó a las 3 amarillas en la fecha ${NA} — cumple la ${NA + 1} · Pagar $5.000 para jugar igual`
+              ? `Llegó a las ${t.ciclo * 3} amarillas en la fecha ${NA} — cumple la ${NA + 1} · Pagar $5.000 para jugar igual`
               : `1 fecha de suspensión · Pagar $5.000 para habilitar`),
         acciones: [
           { label: '💳 Pagar $5.000 — queda habilitado', accion: 'pago', tipo: 'amarillas' },
@@ -5265,23 +5295,35 @@ function getEstadoSanciones(player, eq, fechaActual) {
   });
 }
 
+/** Equipos que siguen vivos en los playoffs de la división (los de la primera ronda menos los
+ *  que ya perdieron un cruce). null si los playoffs todavía no empezaron. */
+function equiposEnCarrera(div, equipos, partidos) {
+  if (!PLAYOFF_CFG[div] || !partidos.some(p => p.fase)) return null;
+  const cu = calcularCuadroPlayoffs(div, equipos, partidos);
+  const vivos = new Set();
+  cu.matches.filter(mt => mt.r === 0).forEach(mt => { if (mt.a) vivos.add(mt.a.id); if (mt.b) vivos.add(mt.b.id); });
+  cu.matches.forEach(mt => { if (mt.ganador && mt.a && mt.b) vivos.delete(mt.ganador.id === mt.a.id ? mt.b.id : mt.a.id); });
+  return vivos;
+}
 function renderSancionesAdmin() {
   const wrap = document.getElementById('sanciones-admin-content');
   if (!wrap) return;
   cargarPagosSanciones();
   const div = state.adminDivisionActiva;
   const partidos = partidosCacheAdmin.filter(p => p.division === div);
-  const lista = calcularTarjetasPorJugador(partidos);
+  // Pedido del usuario (2026-11-28): en playoffs, sólo los equipos que siguen en carrera.
+  const vivos = equiposEnCarrera(div, equiposCacheAdmin.filter(e => e.division === div), partidos);
+  const lista = calcularTarjetasPorJugador(partidos).filter(p => !vivos || vivos.has(p.equipoId));
   // La fecha en juego: con ella las suspensiones ya cumplidas se caen solas de la lista.
   const fAct = fechaEnJuego(partidos);
-  if (lista.length === 0) { wrap.innerHTML = '<p class="empty-state">No hay tarjetas registradas en esta división.</p>'; return; }
+  if (lista.length === 0) { wrap.innerHTML = `<p class="empty-state">${vivos ? 'Los equipos que siguen en carrera no tienen tarjetas.' : 'No hay tarjetas registradas en esta división.'}</p>`; return; }
 
   const conSancion = lista.filter(p => {
     const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
     return getEstadoSanciones(p, eq, fAct).length > 0;
   });
 
-  let html = '';
+  let html = vivos ? `<p class="muted" style="font-size:12.5px;margin:0 0 10px;">🏆 Playoffs: se muestran sólo los ${vivos.size} equipos que siguen en carrera.</p>` : '';
 
   // Bandeja de pagos esperando revisión — arriba de todo, para que no se pasen por alto.
   // Se listan los de ESTA division arriba, pero abajo se avisa si hay de la otra: si no, se
@@ -10467,7 +10509,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '118';
+const APP_VERSION = '119';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);

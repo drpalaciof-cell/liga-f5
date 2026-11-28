@@ -1575,6 +1575,12 @@ async function cargarTarjetasDivision(division){
         else{r.amarillas++;if(F)r.fechasAmarillas.push(F);}
       });
     });
+    // Fechas en que estuvo en planilla: para saber si una tanda de 3 amarillas se cumplió (no
+    // figura en la fecha siguiente) o se pagó (jugó igual). Mismo criterio que index.html.
+    snap.forEach(doc=>{
+      const p=doc.data(); if(!p.jugado) return; const F=Number(p.numeroFecha)||0;
+      [...(p.alineacionLocal||[]),...(p.alineacionVisitante||[])].forEach(j=>{const r=j&&map[j.dni];if(r&&F)(r.fechasJugadas=r.fechasJugadas||[]).push(F);});
+    });
     _tarjetasCache[division]=map;
     return map;
   }catch(e){return null;} // null = no se pudo verificar (sin conexión y sin caché previo de esta división)
@@ -1628,16 +1634,24 @@ function getSancionesActivas(counts, eq, numeroFecha){
   }
   // Acumulación de 3 amarillas: misma idea. El ciclo k se cierra con la 3k-ésima amarilla, y
   // se cumple en la fecha siguiente a ésa.
+  // Tandas de 3 amarillas: cada una se salda sola al pasar la fecha siguiente a la 3ª amarilla
+  // (si no figura en esa planilla la cumplió, si figura la pagó) y el conteo sigue: la próxima
+  // suspensión es a las 6. Misma lógica que tandasAmarillasPendientes() en index.html.
   if(counts.amarillas>=3){
-    const ciclos=Math.floor(counts.amarillas/3);
-    const nPag=pagadas.filter(p=>p.dni===counts.dni&&p.tipo==='amarillas').length;
-    const nCum=cumplidas.filter(p=>p.dni===counts.dni&&p.tipo==='amarillas').length;
-    if(nPag+nCum<ciclos){
-      const fa=(counts.fechasAmarillas||[]).slice().sort((a,b)=>a-b);
-      const idx=(nPag+nCum+1)*3-1;          // la 3ª amarilla del ciclo pendiente
-      const NA=fa.length>idx?fa[idx]:0;
-      const F=Number(numeroFecha)||0;
-      const bloquea = (NA&&F) ? (F===NA+1) : true;
+    const fa=(counts.fechasAmarillas||[]).slice().sort((a,b)=>a-b);
+    const tandas=Math.floor(counts.amarillas/3), jugo=new Set(counts.fechasJugadas||[]);
+    let pagLeft=pagadas.filter(p=>p.dni===counts.dni&&p.tipo==='amarillas').length;
+    let cumLeft=cumplidas.filter(p=>p.dni===counts.dni&&p.tipo==='amarillas').length;
+    const F=Number(numeroFecha)||0, pend=[];
+    for(let k=1;k<=tandas;k++){
+      const NA=fa[3*k-1]||0;
+      if(F&&NA&&NA+1<F){ if(jugo.has(NA+1)){if(pagLeft)pagLeft--;} else if(cumLeft)cumLeft--; continue; }
+      if(pagLeft){pagLeft--;continue;} if(cumLeft){cumLeft--;continue;}
+      pend.push({k,NA});
+    }
+    if(pend.length){
+      const NA=pend[0].NA;
+      const bloquea = pend.length>1 || !NA || !F || F===NA+1;
       if(bloquea) items.push({label:'🟨 Acumulación de amarillas',desc:NA?('Cumple la fecha '+(NA+1)):'1 fecha de suspensión'});
     }
   }
