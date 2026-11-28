@@ -184,6 +184,13 @@ service cloud.firestore {
       allow read: if autenticado();
       allow write: if isAdmin();
     }
+    // Cobro de entradas en puerta (2026-11-27): una venta por documento. Solo admins leen, crean
+    // o anulan. La pestaña se oculta al panel de control (2026-11-28), pero es separación de
+    // interfaz: un organizador con claim role:'admin' pasaría esta regla igual (ver
+    // PC_TABS_PERMITIDAS en index.html). No se editan: se anula la venta y se vuelve a cargar.
+    match /entradasVentas/{id} {
+      allow read, create, delete: if isAdmin();
+    }
     match /pushSubscriptions/{id} {
       allow read, write: if autenticado();
     }
