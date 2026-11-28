@@ -129,6 +129,46 @@ a{color:var(--cyan);text-decoration:none;}
 .btn-danger{border-color:rgba(248,113,113,.4);color:var(--danger);}
 .btn-danger:hover{border-color:var(--danger);box-shadow:0 0 0 3px rgba(248,113,113,.15);}
 .btn-sm{padding:7px 13px;font-size:13px;border-radius:9px;}
+/* ---- Cobro de entradas (admintab-entradas) ---- */
+.ent-card{max-width:620px;}
+.ent-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.ent-head-ctrl{display:flex;align-items:center;gap:8px;}
+.ent-head-ctrl input{padding:7px 9px;border-radius:9px;font-size:13px;}
+.ent-precio{padding:7px 12px;border-radius:999px;background:var(--cyan-soft);border:1px solid var(--glass-border);color:var(--cyan);font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;}
+.ent-totales{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;}
+.ent-tot{border-radius:16px;padding:14px 16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));}
+.ent-tot-plata{border-color:rgba(74,222,128,.35);background:linear-gradient(160deg,rgba(74,222,128,.14),rgba(74,222,128,.02));}
+.ent-tot-lbl{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--text-dim);}
+.ent-tot-num{font-family:var(--font-display);font-weight:800;font-size:46px;line-height:1.05;}
+.ent-tot-plata .ent-tot-num{color:var(--ok);}
+.ent-desglose{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-dim);margin:10px 2px 4px;}
+.ent-desglose b{color:var(--text);}
+.ent-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;}
+.ent-dot-ef{background:var(--ok);} .ent-dot-tr{background:#60a5fa;}
+.ent-paso{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin:18px 0 8px;}
+.ent-metodos{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ent-met{white-space:nowrap;padding:16px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--text);font-family:var(--font-body);font-weight:800;font-size:16px;cursor:pointer;}
+.ent-met.active[data-met="efectivo"]{border-color:var(--ok);background:rgba(74,222,128,.14);box-shadow:0 0 0 3px rgba(74,222,128,.15);}
+.ent-met.active[data-met="transferencia"]{border-color:#60a5fa;background:rgba(96,165,250,.15);box-shadow:0 0 0 3px rgba(96,165,250,.15);}
+.ent-botones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ent-btn{padding:16px 4px 12px;border-radius:16px;border:none;cursor:pointer;color:#031018;font-family:var(--font-body);
+  background:linear-gradient(135deg,var(--cyan2),var(--cyan));box-shadow:0 4px 18px rgba(34,211,238,.3),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s ease;}
+.ent-btn:active{transform:scale(.94);}
+.ent-btn:disabled{opacity:.5;}
+.ent-btn-n{display:block;font-family:var(--font-display);font-weight:900;font-size:38px;line-height:1;}
+.ent-btn-m{display:block;font-size:12px;font-weight:800;margin-top:4px;opacity:.8;}
+.ent-deshacer{margin-top:12px;}
+.ent-lista{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;}
+.ent-row{display:flex;align-items:center;gap:10px;white-space:nowrap;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:13.5px;}
+.ent-row-hora{font-variant-numeric:tabular-nums;color:var(--text-dim);width:44px;}
+.ent-row-cant{font-weight:800;min-width:78px;}
+.ent-row-met{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--text-dim);}
+.ent-row-monto{font-weight:800;font-variant-numeric:tabular-nums;}
+.ent-row-x{background:none;border:none;color:var(--text-tertiary);cursor:pointer;font-size:15px;padding:2px 4px;}
+.ent-row-x:hover{color:var(--danger);}
+.ent-flash{animation:entFlash .5s ease;}
+@keyframes entFlash{0%{transform:scale(1.08);color:#fff;}100%{transform:scale(1);}}
+@media(max-width:480px){.ent-tot-num{font-size:38px;}.ent-btn-n{font-size:32px;}.ent-row{gap:7px;font-size:13px;padding:9px 10px;}.ent-row-cant{min-width:66px;}.ent-met{font-size:15px;}}
 .btn-block{width:100%;}
 .btn:disabled{opacity:.4;cursor:not-allowed;}
 
@@ -1438,6 +1478,7 @@ body.torneo-flyer #divisions-wrap .fx-playoffs .fx-fecha-title span{font-size:26
     <div class="tabs-admin">
       <button class="tab-btn active" data-tab="torneo" onclick="switchAdminTab('torneo')">🏆 Torneo Clausura<span class="msg-tab-badge" id="sanc-torneo-badge"></span></button>
       <button class="tab-btn" data-tab="envivo" onclick="switchAdminTab('envivo')">🔴 En vivo</button>
+      <button class="tab-btn" data-tab="entradas" onclick="switchAdminTab('entradas')">🎟️ Entradas</button>
       <button class="tab-btn" data-tab="mensajes" onclick="switchAdminTab('mensajes')">✉️ Mensajes<span class="msg-tab-badge" id="msg-admin-tab-badge"></span></button>
       <button class="tab-btn" data-tab="avisos" onclick="switchAdminTab('avisos')">Avisos</button>
       <button class="tab-btn" data-tab="config" onclick="switchAdminTab('config')">Configuración</button>
@@ -1698,6 +1739,46 @@ body.torneo-flyer #divisions-wrap .fx-playoffs .fx-fecha-title span{font-size:26
         <p class="wizard-help" style="margin-bottom:14px;">Se actualiza solo, en cuanto el planillero de cada cancha carga un gol, tarjeta o cierra el partido — no hace falta recargar la página.</p>
         <button class="btn" style="margin-bottom:14px;" onclick="mandarAvisoTodasCanchas()">📢 Mandar aviso a las 3 canchas a la vez</button>
         <div id="envivo-cont" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;"></div>
+      </div>
+    </div>
+
+    <!-- Cobro de entradas en puerta (pedido del usuario, 2026-11-27, para las semis del 28/11).
+         Cada venta es un documento en entradasVentas/{auto}: { fecha:'AAAA-MM-DD', cantidad,
+         metodo:'efectivo'|'transferencia', precio, monto, admin, creadoEn }. Los totales se suman
+         en el navegador escuchando las ventas de la fecha elegida, así varios celulares en la
+         puerta ven el mismo contador al instante. El precio vive en config/entradas.precio. -->
+    <div id="admintab-entradas" class="admintab hidden">
+      <div class="glass section-card ent-card">
+        <div class="ent-head">
+          <h3 style="margin:0;">🎟️ Entradas</h3>
+          <div class="ent-head-ctrl">
+            <input type="date" id="ent-fecha" onchange="iniciarEntradas()">
+            <span class="ent-precio" id="ent-precio-lbl" onclick="editarPrecioEntrada()" title="Tocá para cambiar el precio">$3.000 c/u</span>
+          </div>
+        </div>
+
+        <div class="ent-totales">
+          <div class="ent-tot"><div class="ent-tot-lbl">PERSONAS</div><div class="ent-tot-num" id="ent-personas">0</div></div>
+          <div class="ent-tot ent-tot-plata"><div class="ent-tot-lbl">RECAUDADO</div><div class="ent-tot-num" id="ent-monto">$0</div></div>
+        </div>
+        <div class="ent-desglose">
+          <div><span class="ent-dot ent-dot-ef"></span>Efectivo <b id="ent-ef-cant">0</b> · <b id="ent-ef-monto">$0</b></div>
+          <div><span class="ent-dot ent-dot-tr"></span>Transferencia <b id="ent-tr-cant">0</b> · <b id="ent-tr-monto">$0</b></div>
+        </div>
+
+        <div class="ent-paso">1 · ¿Cómo paga?</div>
+        <div class="ent-metodos">
+          <button class="ent-met active" data-met="efectivo" onclick="elegirMetodoEntrada('efectivo')">💵 Efectivo</button>
+          <button class="ent-met" data-met="transferencia" onclick="elegirMetodoEntrada('transferencia')">📲 Transferencia</button>
+        </div>
+
+        <div class="ent-paso">2 · ¿Cuántas entradas? <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0;">se cobra al tocar</span></div>
+        <div class="ent-botones" id="ent-botones"></div>
+
+        <button class="btn btn-sm ent-deshacer" id="ent-deshacer" onclick="deshacerUltimaEntrada()" disabled>↩️ Deshacer última venta</button>
+
+        <div class="ent-paso" style="margin-top:22px;">Últimas ventas</div>
+        <div id="ent-lista" class="ent-lista"><div class="muted" style="font-size:13px;">Todavía no se vendió ninguna entrada en esta fecha.</div></div>
       </div>
     </div>
 
@@ -4884,7 +4965,7 @@ function generarPDFEquipo(eq) {
    organizador se sigue teniendo el claim `role:'admin'`, así que las reglas de
    Firestore no lo distinguen. Para que sea una barrera real habría que sacar la
    parte financiera de `equipos` a una colección propia restringida por rol. */
-const PC_TABS_PERMITIDAS = ['torneo', 'envivo'];
+const PC_TABS_PERMITIDAS = ['torneo', 'envivo', 'entradas'];
 // 'sanciones' se sumó a pedido del usuario (2026-10-03): los organizadores de cancha
 // necesitan poder habilitar jugadores sancionados (revisar el comprobante de pago de una
 // sanción, o marcarla cumplida a mano) sin ver nada de recaudación -- la pestaña de
@@ -4963,6 +5044,7 @@ function switchAdminTab(tab) {
   document.getElementById('admintab-' + tab).classList.remove('hidden');
   if (tab === 'aranceles') { renderArancelesAdmin(); renderRecaudacionSanciones(); }
   if (tab === 'envivo') renderEnVivoAdmin();
+  if (tab === 'entradas') iniciarEntradas(); else detenerEntradas();
   if (tab === 'mensajes') iniciarMensajesAdmin();
   else detenerMensajesAdmin();
 }
@@ -8174,6 +8256,96 @@ function detenerPartidosTotal() { if (partidosTotalUnsub) { partidosTotalUnsub()
 // desde que se abre el panel admin o alguien toca la pestaña pública (cargarPartidosTotal() es
 // idempotente), así que no hace falta un listener nuevo ni recargar nada a mano.
 function renderEnVivoAdmin() { renderEnVivoCards('envivo-cont', true); }
+
+// ---------- Cobro de entradas en puerta (pestaña 🎟️ Entradas) ----------
+// Pedido del usuario (2026-11-27): botones simples para ir marcando las entradas que se venden
+// ($3.000 c/u), que sume la plata y la gente, separando efectivo y transferencia. Cada toque de
+// "+N" crea una venta en entradasVentas; nada se pisa entre dos celulares que cobran a la vez.
+const ENT_PRECIO_DEFAULT = 3000;
+let entPrecio = ENT_PRECIO_DEFAULT, entMetodo = 'efectivo', entUnsub = null, entVentas = [], entGuardando = false;
+const entPesos = n => '$' + Number(n || 0).toLocaleString('es-AR');
+function entHoyISO() {
+  const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+async function iniciarEntradas() {
+  const inp = document.getElementById('ent-fecha');
+  if (!inp.value) inp.value = entHoyISO();
+  try {
+    const c = await db.collection('config').doc('entradas').get();
+    entPrecio = (c.exists && Number(c.data().precio)) || ENT_PRECIO_DEFAULT;
+  } catch (e) { entPrecio = ENT_PRECIO_DEFAULT; }
+  document.getElementById('ent-precio-lbl').textContent = entPesos(entPrecio) + ' c/u';
+  renderBotonesEntrada();
+  detenerEntradas();
+  entUnsub = db.collection('entradasVentas').where('fecha', '==', inp.value).onSnapshot(snap => {
+    entVentas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.creadoEn?.toMillis?.() ?? Date.now()) - (a.creadoEn?.toMillis?.() ?? Date.now()));
+    renderEntradas();
+  }, err => { console.error('entradas:', err); showToast('No se pudieron leer las entradas: ' + err.message, 'error'); });
+}
+function detenerEntradas() { if (entUnsub) { entUnsub(); entUnsub = null; } }
+function renderBotonesEntrada() {
+  document.getElementById('ent-botones').innerHTML = [1, 2, 3, 4].map(n =>
+    `<button class="ent-btn" onclick="venderEntradas(${n})"><span class="ent-btn-n">+${n}</span><span class="ent-btn-m">${entPesos(n * entPrecio)}</span></button>`).join('');
+}
+function elegirMetodoEntrada(m) {
+  entMetodo = m;
+  document.querySelectorAll('.ent-met').forEach(b => b.classList.toggle('active', b.dataset.met === m));
+}
+async function venderEntradas(n) {
+  if (entGuardando) return;
+  entGuardando = true;
+  document.querySelectorAll('.ent-btn').forEach(b => b.disabled = true);
+  try {
+    await db.collection('entradasVentas').add({
+      fecha: document.getElementById('ent-fecha').value || entHoyISO(),
+      cantidad: n, metodo: entMetodo, precio: entPrecio, monto: n * entPrecio,
+      admin: state.admin || '', creadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast(`+${n} entrada${n > 1 ? 's' : ''} · ${entPesos(n * entPrecio)} (${entMetodo})`, 'ok');
+  } catch (e) { showToast('No se guardó la venta: ' + e.message, 'error'); }
+  finally { entGuardando = false; document.querySelectorAll('.ent-btn').forEach(b => b.disabled = false); }
+}
+function renderEntradas() {
+  const tot = { efectivo: { c: 0, m: 0 }, transferencia: { c: 0, m: 0 } };
+  entVentas.forEach(v => { const t = tot[v.metodo] || tot.efectivo; t.c += Number(v.cantidad) || 0; t.m += Number(v.monto) || 0; });
+  const set = (id, txt) => { const el = document.getElementById(id); if (el.textContent !== txt) { el.textContent = txt; el.classList.remove('ent-flash'); void el.offsetWidth; el.classList.add('ent-flash'); } };
+  set('ent-personas', String(tot.efectivo.c + tot.transferencia.c));
+  set('ent-monto', entPesos(tot.efectivo.m + tot.transferencia.m));
+  document.getElementById('ent-ef-cant').textContent = tot.efectivo.c;
+  document.getElementById('ent-ef-monto').textContent = entPesos(tot.efectivo.m);
+  document.getElementById('ent-tr-cant').textContent = tot.transferencia.c;
+  document.getElementById('ent-tr-monto').textContent = entPesos(tot.transferencia.m);
+  document.getElementById('ent-deshacer').disabled = !entVentas.length;
+  const lista = document.getElementById('ent-lista');
+  if (!entVentas.length) { lista.innerHTML = '<div class="muted" style="font-size:13px;">Todavía no se vendió ninguna entrada en esta fecha.</div>'; return; }
+  lista.innerHTML = entVentas.slice(0, 40).map(v => {
+    const d = v.creadoEn?.toDate?.() || new Date();
+    const hora = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const met = v.metodo === 'transferencia' ? '<span class="ent-dot ent-dot-tr"></span>Transf.' : '<span class="ent-dot ent-dot-ef"></span>Efectivo';
+    return `<div class="ent-row"><span class="ent-row-hora">${hora}</span><span class="ent-row-cant">${v.cantidad} entrada${v.cantidad > 1 ? 's' : ''}</span>
+      <span class="ent-row-met">${met}</span><span class="ent-row-monto">${entPesos(v.monto)}</span>
+      <button class="ent-row-x" title="Anular esta venta" onclick="anularVentaEntrada('${escapeHtml(v.id)}')">✕</button></div>`;
+  }).join('');
+}
+async function anularVentaEntrada(id) {
+  const v = entVentas.find(x => x.id === id); if (!v) return;
+  if (!confirm(`¿Anular la venta de ${v.cantidad} entrada(s) por ${entPesos(v.monto)} (${v.metodo})?`)) return;
+  try { await db.collection('entradasVentas').doc(id).delete(); showToast('Venta anulada', 'ok'); }
+  catch (e) { showToast('No se pudo anular: ' + e.message, 'error'); }
+}
+function deshacerUltimaEntrada() { if (entVentas[0]) anularVentaEntrada(entVentas[0].id); }
+async function editarPrecioEntrada() {
+  const r = prompt('Precio de la entrada (en pesos):', String(entPrecio));
+  if (r == null) return;
+  const n = Number(String(r).replace(/[^0-9]/g, ''));
+  if (!n) { showToast('Precio inválido', 'error'); return; }
+  try {
+    await db.collection('config').doc('entradas').set({ precio: n }, { merge: true });
+    entPrecio = n; document.getElementById('ent-precio-lbl').textContent = entPesos(n) + ' c/u'; renderBotonesEntrada();
+    showToast('Precio actualizado: ' + entPesos(n), 'ok');
+  } catch (e) { showToast('No se pudo cambiar el precio: ' + e.message, 'error'); }
+}
 function renderEnVivoPublico() { renderEnVivoCards('envivo-publico-cont', false); }
 // Aviso rápido admin <-> planillero, por cancha (avisosPlanilla/{cancha}, 1 doc por cancha, no
 // es un chat con historial). Se escucha siempre que el panel admin está abierto (sin importar la
@@ -10286,7 +10458,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '112';
+const APP_VERSION = '115';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);

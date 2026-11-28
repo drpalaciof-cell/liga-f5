@@ -575,7 +575,7 @@
 // penales (antes preguntaba "pasa el equipo con ventaja" aunque no hubiera ninguno).
 // v113: aranceles de la ronda de playoffs siguiente aunque todavía no estén creados sus partidos.
 // v114: planilla -- cronómetro grande (fondo blanco, número negro) y lista de partidos sin duplicados.
-const CACHE = 'ligaf5-v114';
+const CACHE = 'ligaf5-v115';
 const ASSETS = [
   './index.html',
   './planilla.html',
