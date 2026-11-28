@@ -19,7 +19,7 @@ service cloud.firestore {
     // mano en la consola (Authentication → Usuarios); para sumar otro admin, agregarlo acá.
     function esAdminPorMail() {
       return autenticado()
-        && request.auth.token.get('email', '') in ['dr.palaciof@gmail.com']
+        && request.auth.token.get('email', '') in ['dr.palaciof@gmail.com', 'controlf5@ligaf5.app']
         && request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'password';
     }
     function isAdmin() {

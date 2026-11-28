@@ -2305,11 +2305,16 @@ function showView(name) {
 // no hace falta guardar nada en localStorage.
 // Admins que entran con mail y contraseña (Firebase Authentication). Misma lista que
 // esAdminPorMail() en firestore.rules -- si se suma uno, va en los dos lados.
-const ADMIN_EMAILS = ['dr.palaciof@gmail.com'];
+const ADMIN_EMAILS = ['dr.palaciof@gmail.com', 'controlf5@ligaf5.app'];
 // Usuario de admin de siempre → su mail. Si el servidor de login (Cloud Function) no responde,
 // "ligaf5admin" entra igual con el acceso de Firebase Authentication de ese mail (misma
 // contraseña que tenga ese usuario de Authentication). Con la Function andando, entra como siempre.
-const ADMIN_USUARIOS = { ligaf5admin: 'dr.palaciof@gmail.com' };
+const ADMIN_USUARIOS = { ligaf5admin: 'dr.palaciof@gmail.com', controlf5: 'controlf5@ligaf5.app' };
+// Organizadores del Panel de Control con acceso de Firebase Authentication (2026-11-28): con la
+// Cloud Function `login` caída, "controlf5" no podía entrar (caía al login de equipos y decía
+// "No existe un equipo con ese usuario"). Entra con el mail de acá y la sesión queda a nombre de
+// su usuario, que es lo que se compara con config/panelControl.usuarios para el modo reducido.
+const ADMIN_MAIL_USUARIO = { 'controlf5@ligaf5.app': 'controlf5' };
 function esAdminPorMail(user) {
   return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())
     && (user.providerData || []).some(p => p && p.providerId === 'password'));
@@ -2337,7 +2342,8 @@ async function loginEquipoPorAuth(usuario, pass) {
   return eqDoc.id;
 }
 async function entrarComoAdminPorMail(user) {
-  state.admin = user.email.toLowerCase();
+  const mail = user.email.toLowerCase();
+  state.admin = ADMIN_MAIL_USUARIO[mail] || mail;
   await renderPanelAdmin();
   showView('panel-admin');
   subscribirPush('admin', null);
@@ -2346,7 +2352,8 @@ async function entrarComoAdminPorMail(user) {
 async function aplicarSesionDesdeAuth(user) {
   try {
     if (esAdminPorMail(user)) {
-      if (state.admin !== user.email.toLowerCase()) await entrarComoAdminPorMail(user);
+      const yoMail = user.email.toLowerCase();
+      if (state.admin !== (ADMIN_MAIL_USUARIO[yoMail] || yoMail)) await entrarComoAdminPorMail(user);
       return;
     }
     if ((user.providerData || []).some(p => p && p.providerId === 'password')) {
@@ -10460,7 +10467,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '117';
+const APP_VERSION = '118';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
