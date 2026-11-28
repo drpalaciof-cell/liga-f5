@@ -5356,7 +5356,15 @@ function renderSancionesAdmin() {
     html += `</div>`;
   }
 
-  html += lista.map(p => {
+  // Pedido del usuario (2026-11-28): no listar a todos los que tienen alguna amarilla, sólo a
+  // los sancionados de verdad (3ª amarilla, doble, roja) o con un pago de sanción por revisar.
+  const filas = lista.filter(p => {
+    const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
+    const its = getEstadoSanciones(p, eq, fAct);
+    return its.length > 0 || its.some(i => pagoSancionPendiente(p.dni, i.tipo, i.ciclo));
+  });
+  if (!filas.length) html += `<p class="empty-state">${vivos ? 'Ningún jugador de los equipos que siguen en carrera está sancionado para la próxima fecha.' : 'No hay jugadores sancionados para la próxima fecha.'}</p>`;
+  html += filas.map(p => {
     const eq = equiposCacheAdmin.find(e => e.id === p.equipoId) || {};
     const items = getEstadoSanciones(p, eq, fAct);
     const suspendido = items.length > 0;
@@ -10509,7 +10517,7 @@ auth.onAuthStateChanged(user => {
 /* ── PUSH NOTIFICATIONS ── */
 // Versión de la app, la misma que el service worker. Se muestra en el panel para poder
 // confirmar si este dispositivo ya bajó el deploy nuevo, sin adivinar.
-const APP_VERSION = '120';
+const APP_VERSION = '121';
 const VAPID_PUBLIC = 'BDZe4cNkg6SdSMRcaFej2v7dVwBli5FFxIe8i460m7jLIbvMdGATsuCQ2PZjxGjlBvHfM7TPqLwrt4L3M_9DgpU';
 function _b64ToUint8(b64) {
   const pad = '='.repeat((4 - b64.length % 4) % 4);
