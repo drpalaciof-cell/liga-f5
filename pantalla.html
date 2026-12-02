@@ -12,7 +12,7 @@
   detalles dorados para las finales, conectado a la planilla (goles, reloj, pausas, fase).
   Se abre en la compu que maneja la pantalla, a pantalla completa (tocar/clic en cualquier lado).
   Elige solo el partido que se está jugando; ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
-  (?demo=gol dispara un gol, ?demo=campeon la pantalla de campeón).
+  (?demo=gol dispara un gol del local y ?demo=gol2 del visitante, ?demo=campeon la pantalla de campeón).
   Logo: el del Torneo Clausura (arriba y de fondo; la palabra LIGA queda para los videos). Cuando
   arranca el cronómetro el fondo queda quieto hasta que termina el partido. Cada gol (detectado por el cambio de goles) muestra
   GOL con el escudo y el goleador; al cerrar una final, CAMPEÓN con el escudo del ganador.
@@ -79,17 +79,37 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 /* overlays */
 .ov{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
 .ov.on{opacity:1}
-#ovGol{background:rgba(0,0,0,.35)}
-#ovGol .big{font-size:44vmin;line-height:.82;letter-spacing:1vmin;padding-right:3vmin}
-#ovGol.on .big{animation:golIn .8s cubic-bezier(.2,1.5,.3,1) both}
-@keyframes golIn{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
-#ovGol .gline{width:60vmin;height:.4vmin;margin:2vmin 0 3vmin;background:linear-gradient(90deg,transparent,#D4AF37,transparent)}
-#ovGol .who{display:flex;align-items:center;gap:3vmin}
-#ovGol .who .esc{width:16vmin;height:16vmin;display:flex;align-items:center;justify-content:center}
+/* GOL con los colores del equipo que lo hizo (--c1 / --c2) */
+.sb-team{position:relative;overflow:hidden;border-radius:.6vmin}
+.cort{position:absolute;inset:-15%;pointer-events:none;transform:translateX(-140%) skewX(-16deg);
+  background:linear-gradient(90deg,transparent 0 16%,var(--c1) 16% 38%,var(--c2) 38% 58%,var(--c1) 58% 82%,transparent 82%)}
+.cort.go{animation:cort .5s cubic-bezier(.65,0,.35,1) 3}
+@keyframes cort{0%{transform:translateX(-140%) skewX(-16deg)}100%{transform:translateX(140%) skewX(-16deg)}}
+.sb-team.flash img,.sb-team.flash b{animation:crestPop 1.6s ease-out}
+@keyframes crestPop{0%{transform:scale(1)}25%{transform:scale(1.3);filter:drop-shadow(0 0 2.4vmin var(--c1)) drop-shadow(0 0 1vmin var(--c2))}100%{transform:scale(1)}}
+.sb-bar.flash{animation:barFlash 1.6s ease-out}
+@keyframes barFlash{0%,100%{box-shadow:none}20%{box-shadow:inset 0 0 6vmin var(--c1)}}
+#ovGol{background:radial-gradient(70vmin 60vmin at 50% 42%,color-mix(in srgb,var(--c1) 55%,transparent),rgba(0,0,0,.9) 75%);overflow:hidden}
+#ovGol .wipe{position:absolute;top:-30vmin;bottom:-30vmin;left:0;width:200vmin;display:flex;transform:translateX(-210vmin) skewX(-18deg)}
+#ovGol .wipe i{flex:1}
+#ovGol.on .wipe{animation:wipe 1s cubic-bezier(.7,0,.3,1) both}
+@keyframes wipe{to{transform:translateX(160vmin) skewX(-18deg)}}
+#ovGol .big{position:relative;font-size:24vmin;line-height:.9;letter-spacing:.4vmin;padding:0 3vmin;color:var(--c1);-webkit-text-stroke:.45vmin #fff;
+  text-shadow:0 0 5vmin var(--c1),1vmin 1vmin 0 var(--c2);white-space:nowrap}
+#ovGol .big span{display:inline-block}
+#ovGol.on .big{animation:golIn .7s .45s cubic-bezier(.2,1.6,.3,1) both}
+#ovGol.on .big span{animation:salta .9s ease-in-out infinite}
+@keyframes golIn{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2vmin)}}
+#ovGol .gline{position:relative;width:70vmin;height:1vmin;margin:3vmin 0 3vmin;background:linear-gradient(90deg,transparent,var(--c1) 20%,var(--c2) 50%,var(--c1) 80%,transparent)}
+#ovGol .who{position:relative;display:flex;align-items:center;gap:3.4vmin}
+#ovGol .who .esc{position:relative;overflow:hidden;width:20vmin;height:20vmin;display:flex;align-items:center;justify-content:center;border-radius:1vmin}
 #ovGol .who img{max-width:100%;max-height:100%;object-fit:contain}
-#ovGol .who .n{font-size:6vmin;font-weight:900;font-style:italic;font-stretch:66%;text-transform:uppercase}
-#ovGol .who .e{font-family:var(--mono);font-weight:700;font-size:2.2vmin;letter-spacing:.5vmin;color:var(--gold2);margin-top:1vmin}
-#ovGol .clau{position:absolute;bottom:5vmin;height:16vmin}
+#ovGol.on .who .esc img{animation:crestPop 1.6s .9s ease-out both}
+#ovGol .who .n{font-size:7vmin;font-weight:900;font-style:italic;font-stretch:66%;text-transform:uppercase}
+#ovGol .who .e{font-family:var(--mono);font-weight:700;font-size:2.4vmin;letter-spacing:.5vmin;color:#fff;opacity:.85;margin-top:1vmin}
+#ovGol .clau{position:absolute;bottom:4vmin;height:14vmin}
+.papel{position:absolute;top:-5vmin;width:1.3vmin;height:2.4vmin;border-radius:.2vmin;animation:fall linear forwards}
 #ovCamp{background:rgba(0,0,0,.35)}
 #ovCamp .esc{width:36vmin;height:36vmin;margin-top:12vmin;display:flex;align-items:center;justify-content:center}
 #ovCamp .esc img{max-width:100%;max-height:100%;object-fit:contain}
@@ -151,8 +171,8 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
     <div class="vs" id="idleVs"></div>
     <div class="hora X" id="idleHora"></div>
   </div>
-    <div class="sub"><img src="assets/torneos-palabra.svg" alt="" style="height:4.4vmin"><img src="assets/giuliano-motos.svg" alt="" style="height:7.6vmin"></div></div>
-  <div id="ovGol" class="abs ov"><div class="big X">GOL</div><div class="gline"></div>
+  <div id="ovGol" class="abs ov"><div class="wipe"><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i></div>
+    <div class="big X" id="golTxt"></div><div class="gline"></div>
     <div class="who"><div class="esc" id="golEsc"></div><div><div class="n" id="golN"></div><div class="e" id="golE"></div></div></div>
     <img class="clau" src="assets/logo-clausura.png" alt=""></div>
   <div id="ovCamp" class="abs ov"><img class="clau" src="assets/logo-clausura.png" alt="">
@@ -201,6 +221,29 @@ function escudoHtml(id, nombre) {
   return eq && eq.escudo ? `<img src="${esc(eq.escudo)}" alt="">` : `<b class="X">${esc(sigla(nombre))}</b>`;
 }
 
+// Colores de cada equipo para la animación del gol. Strongest azul y blanco, La Sub 21 rojo
+// (pedido del usuario, 2026-12-02); al resto se le sacan del escudo (los dos tonos más fuertes).
+const COLORES_FIJOS = [[/strongest/i, ['#1E5BFF', '#FFFFFF']], [/sub\s*-?\s*21/i, ['#E3262F', '#8E0E14']]];
+const coloresAuto = {};
+function coloresEquipo(id, nombre) {
+  for (const [re, c] of COLORES_FIJOS) if (re.test(nombre || '') || re.test((equipos[id] || {}).nombre || '')) return c;
+  return coloresAuto[id] || ['#D4AF37', '#FFFFFF'];
+}
+function sacarColores(id, src) {
+  if (coloresAuto[id] || !src) return;
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 48; const cx = cv.getContext('2d');
+    cx.drawImage(im, 0, 0, 48, 48); const d = cx.getImageData(0, 0, 48, 48).data; const cub = {};
+    for (let i = 0; i < d.length; i += 4) { const [r, g, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]]; if (a < 200) continue;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 60 || (mx - mn) < 50) continue;
+      const k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5); (cub[k] = cub[k] || { n: 0, r: 0, g: 0, b: 0 }).n++; cub[k].r += r; cub[k].g += g; cub[k].b += b; }
+    const top = Object.values(cub).sort((a, b) => b.n - a.n).map(c => `rgb(${c.r / c.n | 0},${c.g / c.n | 0},${c.b / c.n | 0})`);
+    if (top.length) coloresAuto[id] = [top[0], top[1] || '#FFFFFF'];
+  } catch (e) {} };
+  im.src = src;
+}
+
 // Qué partido mostrar: el que se está jugando; si no hay, uno que terminó hace menos de 25 min;
 // si no, el próximo.
 function elegir() {
@@ -217,6 +260,7 @@ function elegir() {
 }
 
 function render() {
+  Object.entries(equipos).forEach(([id, eq]) => sacarColores(id, eq.escudo));
   const p = elegir(); actual = p;
   const fase = faseCrono(p);
   const jugando = p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo', 'cerrado'].includes(fase);
@@ -291,10 +335,34 @@ function detectarGol(p, gl, gv) {
     const antes = golesPrev.find(x => x.equipoId === g.equipoId && (x.jugadorId ? x.jugadorId === g.jugadorId : x.jugadorNombre === g.jugadorNombre));
     if (!antes || (g.cantidad || 1) > (antes.cantidad || 1)) autor = g.jugadorNombre || '';
   });
-  $('golEsc').innerHTML = escudoHtml(eqId, nombreEq);
-  $('golN').textContent = autor || nombreEq || '';
-  $('golE').textContent = autor ? (nombreEq || '').toUpperCase() : '';
-  mostrar('ovGol', 7000);
+  animarGol(lado, eqId, nombreEq, autor);
+}
+// 1) cortina con los colores del equipo sobre su escudo en el marcador; 2) pantalla completa:
+// barrida de colores, GOOOOL!!! saltando, papelitos de sus colores, escudo y goleador.
+function animarGol(lado, eqId, nombreEq, autor) {
+  const [c1, c2] = coloresEquipo(eqId, nombreEq);
+  $('stage').style.setProperty('--c1', c1); $('stage').style.setProperty('--c2', c2);
+  const celda = $(lado === 'L' ? 'escL' : 'escV');
+  celda.querySelectorAll('.cort').forEach(x => x.remove());
+  const ct = document.createElement('div'); ct.className = 'cort'; celda.appendChild(ct);
+  celda.classList.remove('flash'); document.querySelector('.sb-bar').classList.remove('flash'); void celda.offsetWidth;
+  celda.classList.add('flash'); document.querySelector('.sb-bar').classList.add('flash'); ct.classList.add('go');
+  clearTimeout(animarGol._t);
+  animarGol._t = setTimeout(() => {
+    $('golTxt').innerHTML = 'GOOOOL!!!'.split('').map((ch, i) => `<span style="animation-delay:${i * 0.07}s">${ch}</span>`).join('');
+    $('golEsc').innerHTML = escudoHtml(eqId, nombreEq) + '<div class="cort"></div>';
+    $('golN').textContent = autor || nombreEq || '';
+    $('golE').textContent = autor ? (nombreEq || '').toUpperCase() : '';
+    const ov = $('ovGol'); ov.querySelectorAll('.papel').forEach(x => x.remove());
+    ov.classList.remove('on'); void ov.offsetWidth;
+    mostrar('ovGol', 8500);
+    setTimeout(() => $('golEsc').querySelector('.cort')?.classList.add('go'), 900);
+    const cols = [c1, c2, c1];
+    for (let i = 0; i < 140; i++) { const pp = document.createElement('i'); pp.className = 'papel';
+      pp.style.left = Math.random() * 100 + 'vmin'; pp.style.background = cols[i % 3];
+      pp.style.animationDuration = 2.4 + Math.random() * 3 + 's'; pp.style.animationDelay = 0.4 + Math.random() * 2.6 + 's';
+      pp.style.transform = `rotate(${Math.random() * 360}deg)`; ov.appendChild(pp); }
+  }, 1300);
 }
 function mostrar(id, ms) {
   if (overlay && overlay !== id && id !== 'ovGol') return; // un gol pisa a cualquier otra animación
@@ -329,6 +397,7 @@ if (DEMO) {
   if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
   if (DEMO === 'campeon') Object.assign(partidos[0], { golesLocal: 2, horaFin: new Date().toISOString() });
   iniciado = true; render();
+  if (DEMO === 'gol2') setTimeout(() => { partidos[0] = { ...partidos[0], golesVisitante: 2, goleadores: [partidos[0].goleadores[0], { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 2 }] }; render(); }, 2500);
   if (DEMO === 'gol') setTimeout(() => { partidos[0] = { ...partidos[0], golesLocal: 2, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 2 }, partidos[0].goleadores[1]] }; render(); }, 2500);
 } else {
   firebase.initializeApp({ apiKey: "AIzaSyDV75qM1_QrkIqCO403vq7GYSPiuDlnP9E", authDomain: "liga-f5-3d80c.firebaseapp.com", projectId: "liga-f5-3d80c" });
