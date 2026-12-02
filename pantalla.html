@@ -27,12 +27,8 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
 /* fondo: el negro de los carteles, con las tarjetas de marca de agua subiendo despacio */
 #bg{inset:0;background:#000}
-/* estelas de oro que cruzan de vez en cuando */
-#estelas{inset:0;overflow:hidden}
-.estela{position:absolute;height:.45vmin;width:70vmin;border-radius:1vmin;transform-origin:100% 50%;
-  background:linear-gradient(90deg,transparent,rgba(156,122,34,.0) 10%,rgba(212,175,55,.55) 60%,#F3D27A 92%,#fff);
-  box-shadow:0 0 1.6vmin rgba(212,175,55,.6),0 0 4vmin rgba(212,175,55,.25);animation:estela 1.6s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes estela{0%{opacity:0;translate:-90vmin 0}12%{opacity:1}85%{opacity:1}100%{opacity:0;translate:150vmin 0}}
+/* polvo de oro (pedido del usuario, 2026-12-02: como la foto de la copa sobre polvo dorado) */
+#oro{inset:0;width:100%;height:100%}
 /* tarjetas (como el video de las tarjetas), de la mitad para abajo */
 #cards{left:0;right:0;bottom:0;top:66vmin}
 .card{position:absolute;border-radius:1vmin;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:.15vmin solid rgba(255,255,255,.10);
@@ -135,7 +131,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 <body>
 <div id="stage">
   <div id="bg" class="abs"></div>
-  <div id="estelas" class="abs"></div>
+  <canvas id="oro" class="abs"></canvas>
 
   <div id="main" class="abs" style="inset:0;transition:opacity .5s">
     <div id="hdr" class="abs">
@@ -178,21 +174,53 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo');
-// Fondo negro con estelas de oro que cruzan cada tanto, y de la mitad para abajo las tarjetas
+// Fondo negro con polvo de oro, y de la mitad para abajo las tarjetas
 // (escudo, LIGA, Giuliano, Formosa Ventas) que se presionan en ola cada 4 s, como el video de las
 // tarjetas (pedido del usuario, 2026-12-02).
 (function () {
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const cont = document.getElementById('estelas');
-  function estela() {
-    const e = document.createElement('div'); e.className = 'estela';
-    e.style.top = rnd(4, 96) + 'vmin'; e.style.left = '0'; e.style.rotate = rnd(-22, 22) + 'deg';
-    e.style.animationDuration = rnd(1.2, 2) + 's'; cont.appendChild(e);
-    setTimeout(() => e.remove(), 2200);
-    if (Math.random() < .35) setTimeout(estela, rnd(150, 400));
-    setTimeout(estela, rnd(2800, 6500));
-  }
-  setTimeout(estela, 1200);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  // Polvo de oro en todo el fondo: miles de partículas que titilan y flotan, nubes de brillo dorado, y cada tanto una ráfaga de polvo que cruza la pantalla.
+  const cv = document.getElementById('oro'), g = cv.getContext('2d');
+  let W = 0, H = 0;
+  const TONOS = [[255, 236, 170], [243, 210, 122], [212, 175, 55], [184, 137, 43], [255, 250, 225]];
+  const polvo = [], rafagas = [];
+  const nuevo = (enBanda) => { const x = Math.random();
+    return { x, y: rnd(0, 1), vx: (x - .5) * rnd(.00004, .00018), vy: -rnd(.00002, .00012),
+      s: rnd(.6, enBanda ? 2.8 : 2), c: TONOS[Math.floor(rnd(0, TONOS.length))], f: rnd(0, 6.28), fv: rnd(.03, .12), a: enBanda ? rnd(.5, 1) : rnd(.25, .7), banda: enBanda }; };
+  for (let i = 0; i < 3400; i++) { const q = nuevo(false); q.vx = rnd(-.00012, .00012); q.s = rnd(.6, 2.5); q.a = rnd(.25, .9); polvo.push(q); }
+  // nubes de brillo dorado, grandes y tenues, que se mueven despacio por todo el fondo
+  const nubes = Array.from({ length: 5 }, () => ({ x: rnd(0, 1), y: rnd(0, 1), r: rnd(.3, .55), vx: rnd(-.00012, .00012), vy: rnd(-.0001, .0001), a: rnd(.08, .16) }));
+  function rafaga() { const y0 = rnd(.15, .9), dir = Math.random() < .5 ? 1 : -1, ang = rnd(-.25, .25);
+    for (let i = 0; i < 520; i++) { const t = Math.random();
+      rafagas.push({ x: dir > 0 ? -.25 * t - .02 : 1.02 + .25 * t, y: y0 + gauss() * .03 + t * ang * .1, vx: dir * rnd(.006, .011), vy: ang * .002 + rnd(-.0004, .0004),
+        s: rnd(.5, 2.2), c: TONOS[Math.floor(rnd(0, TONOS.length))], a: rnd(.4, 1), l: 1, d: rnd(.004, .009) }); }
+    setTimeout(rafaga, rnd(3500, 7500)); }
+  setTimeout(rafaga, 1500);
+  let tp = performance.now();
+  (function frame(now) {
+    const dt = Math.min(3, (now - tp) / 16.7); tp = now;
+    const rc = cv.getBoundingClientRect(); if (cv.width !== Math.round(rc.width)) { W = cv.width = Math.round(rc.width); H = cv.height = Math.round(rc.height); }
+    g.clearRect(0, 0, W, H);
+    // resplandor del piso
+    nubes.forEach(n => { n.x += n.vx * dt; n.y += n.vy * dt; if (n.x < -.2 || n.x > 1.2) n.vx *= -1; if (n.y < -.2 || n.y > 1.2) n.vy *= -1;
+      const gr = g.createRadialGradient(n.x * W, n.y * H, 0, n.x * W, n.y * H, n.r * W);
+      gr.addColorStop(0, `rgba(212,175,55,${n.a})`); gr.addColorStop(1, 'rgba(212,175,55,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
+    g.globalCompositeOperation = 'lighter';
+    polvo.forEach((p, i) => {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.f += p.fv * dt;
+      if (p.x < -.02) p.x = 1.02; else if (p.x > 1.02) p.x = -.02; if (p.y < -.02) p.y = 1.02;
+      const tw = .55 + .45 * Math.sin(p.f), al = p.a * tw;
+      g.fillStyle = `rgba(${p.c},${al})`; g.fillRect(p.x * W, p.y * H, p.s, p.s);
+      if (p.s > 1.7 && tw > .9) { g.fillStyle = `rgba(255,245,210,${al * .5})`; g.fillRect(p.x * W - p.s, p.y * H + p.s / 2 - .5, p.s * 3, 1); g.fillRect(p.x * W + p.s / 2 - .5, p.y * H - p.s, 1, p.s * 3); }
+    });
+    for (let i = rafagas.length - 1; i >= 0; i--) { const r = rafagas[i];
+      r.x += r.vx * dt; r.y += r.vy * dt; r.vx *= .995; r.l -= r.d * dt * .6;
+      if (r.l <= 0 || r.x < -.4 || r.x > 1.4) { rafagas.splice(i, 1); continue; }
+      g.fillStyle = `rgba(${r.c},${r.a * r.l})`; g.fillRect(r.x * W, r.y * H, r.s, r.s); }
+    g.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(frame);
+  })(tp);
   const NC = 6, NR = 3, G = 1.3, CW = (100 - (NC + 1) * G) / NC, CH = (34 - (NR + 1) * G) / NR;
   const it = [['assets/liga-escudo-vector.svg', `height:${CH * .74}vmin`], ['assets/liga-palabra.svg', `width:${CW * .7}vmin`],
               ['assets/giuliano-motos.svg', `width:${CW * .76}vmin`], ['assets/formosa-ventas.png', `width:${CW * .72}vmin`]];
