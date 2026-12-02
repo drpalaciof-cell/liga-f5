@@ -65,7 +65,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .sb-cat{flex-shrink:0;width:13vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
 .sb-cat img{width:10.5vmin;height:10.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin var(--cat))}
 .sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:23vmin;padding:0 1.8vmin}
-/* tiempo del partido (PT / ET / ST / FIN) pegado al reloj, grande y en el color de la categoría */
+/* tiempo del partido (PT / ET / ST / FIN) antes del reloj, grande y en el color de la categoría */
 .sb-fase{flex-shrink:0;width:11vmin;display:flex;align-items:center;justify-content:center;background:var(--cat);color:#000;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:6.6vmin;letter-spacing:.2vmin;line-height:1}
 .sb-fase.fin{font-size:4.8vmin}
 .sb-fase.pre{background:#1a1a1a;color:#666}
@@ -172,8 +172,8 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
       <div id="vivo"><div><i></i><span id="vivoTxt">EN VIVO</span></div></div>
       <div class="sb">
         <div class="sb-cat"><img id="sbCat" src="assets/shield-primera.png" alt=""></div>
-        <div class="sb-clock"><span id="clock">00:00</span></div>
         <div class="sb-fase" id="sbFase">PT</div>
+        <div class="sb-clock"><span id="clock">00:00</span></div>
         <div class="sb-bar">
           <span class="sb-team" id="escL"></span><span class="sb-goal" id="gL">0</span><span class="sb-sep"></span><span class="sb-goal" id="gV">0</span><span class="sb-team" id="escV"></span>
         </div>
