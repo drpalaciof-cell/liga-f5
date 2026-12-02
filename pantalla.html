@@ -26,12 +26,20 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .abs{position:absolute}
 .X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
 /* fondo: el negro de los carteles, con las tarjetas de marca de agua subiendo despacio */
-#bg{inset:0;background:radial-gradient(90vmin 70vmin at 50% 115%,#1b1b1b,transparent 70%),radial-gradient(75vmin 70vmin at 50% 45%,#121212,#000 72%)}
-#amb{inset:0;width:100%;height:100%}
-#vig{inset:0;background:radial-gradient(62vmin 52vmin at 50% 45%,rgba(0,0,0,.6),transparent 85%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%)}
-#hdr{left:0;right:0;top:2.5vmin;display:flex;flex-direction:column;align-items:center}
-#hdr .fin{height:5.6vmin;margin-top:1.6vmin}
-#hdr .clau{height:33vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
+#bg{inset:0;background:#000}
+/* estelas de oro que cruzan de vez en cuando */
+#estelas{inset:0;overflow:hidden}
+.estela{position:absolute;height:.45vmin;width:70vmin;border-radius:1vmin;transform-origin:100% 50%;
+  background:linear-gradient(90deg,transparent,rgba(156,122,34,.0) 10%,rgba(212,175,55,.55) 60%,#F3D27A 92%,#fff);
+  box-shadow:0 0 1.6vmin rgba(212,175,55,.6),0 0 4vmin rgba(212,175,55,.25);animation:estela 1.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes estela{0%{opacity:0;translate:-90vmin 0}12%{opacity:1}85%{opacity:1}100%{opacity:0;translate:150vmin 0}}
+/* tarjetas (como el video de las tarjetas), de la mitad para abajo */
+#cards{left:0;right:0;bottom:0;top:66vmin}
+.card{position:absolute;border-radius:1vmin;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:.15vmin solid rgba(255,255,255,.10);
+  display:flex;align-items:center;justify-content:center;transition:none}
+#hdr{left:0;right:0;top:1.6vmin;display:flex;flex-direction:column;align-items:center}
+#hdr .fin{height:5vmin;margin-top:1.2vmin}
+#hdr .clau{height:27vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ligaIn{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
 #etiqueta{margin-top:1.4vmin;display:flex;align-items:center;gap:2vmin}
 #etiqueta .ln{width:14vmin;height:.22vmin;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6))}
@@ -39,20 +47,20 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #etiqueta span{font-size:4.6vmin;letter-spacing:.3vmin}
 #etiqueta img{height:6vmin}
 /* marcador: el mismo de "En vivo" (escudo de categoría | reloj | escudos y goles | franja), en negro y dorado */
-#sbWrap{left:4vmin;right:4vmin;top:47vmin}
-#vivo{display:flex;justify-content:center;margin-bottom:1.6vmin}
+#sbWrap{left:3vmin;right:3vmin;top:38vmin}
+#vivo{display:flex;justify-content:center;margin-bottom:1.2vmin}
 #vivo div{display:flex;align-items:center;gap:1.2vmin;font-family:var(--mono);font-weight:700;font-size:2.2vmin;letter-spacing:.6vmin;color:#fff;background:#000;border:.2vmin solid rgba(212,175,55,.7);border-radius:99vmin;padding:.7vmin 2.4vmin}
 #vivo i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
-.sb{--sb1:#000;--sb2:#232323;--sbac:#D4AF37;display:flex;align-items:stretch;height:17vmin;border-radius:1vmin;overflow:hidden;box-shadow:0 2vmin 5vmin rgba(0,0,0,.8),0 0 0 .2vmin rgba(212,175,55,.35);font-family:Arial,Helvetica,sans-serif}
-.sb-cat{flex-shrink:0;width:16vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
-.sb-cat img{width:13vmin;height:13vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin rgba(212,175,55,.55))}
-.sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:27vmin;padding:0 2.4vmin}
+.sb{--sb1:#000;--sb2:#232323;--sbac:#D4AF37;display:flex;align-items:stretch;height:15vmin;border-radius:1vmin;overflow:hidden;box-shadow:0 2vmin 5vmin rgba(0,0,0,.8),0 0 0 .2vmin rgba(212,175,55,.35);font-family:Arial,Helvetica,sans-serif}
+.sb-cat{flex-shrink:0;width:15vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
+.sb-cat img{width:11.5vmin;height:11.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin rgba(212,175,55,.55))}
+.sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:26vmin;padding:0 2.2vmin}
 #clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:8vmin;line-height:1;color:#0a0a0a;white-space:nowrap}
 #clock.est{font-size:7vmin;color:#2b2b2b}
 #clock.pausa{color:#c62828}
 .sb-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3vmin;padding:0 2.4vmin;background:linear-gradient(90deg,var(--sb1),var(--sb2) 50%,var(--sb1))}
-.sb-team{width:13vmin;height:13vmin;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-team{width:11.5vmin;height:11.5vmin;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sb-team img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 .6vmin 1.4vmin rgba(0,0,0,.6))}
 .sb-team b{color:#fff;font-size:4.4vmin;font-weight:900;letter-spacing:.3vmin}
 .sb-goal{color:#fff;font-weight:900;font-size:10vmin;line-height:1;min-width:6vmin;text-align:center;font-variant-numeric:tabular-nums}
@@ -60,17 +68,11 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 @keyframes pop{0%{transform:scale(1.7);color:var(--gold2)}100%{transform:scale(1)}}
 .sb-sep{width:.5vmin;height:8vmin;background:color-mix(in srgb,var(--sbac) 75%,transparent);border-radius:.3vmin}
 .sb-stripe{flex-shrink:0;width:1.8vmin;background:linear-gradient(180deg,#F3D27A,#D4AF37 50%,#9C7A22)}
-#nombres{display:flex;justify-content:space-between;margin-top:2.2vmin;padding-left:43vmin}
-#nombres div{flex:1;font-weight:800;font-style:italic;font-stretch:72%;font-size:3.4vmin;line-height:1.05;text-transform:uppercase;text-align:center}
+#nombres{display:flex;justify-content:space-between;margin-top:1.6vmin;padding-left:41vmin}
+#nombres div{flex:1;font-weight:800;font-style:italic;font-stretch:72%;font-size:3vmin;line-height:1.05;text-transform:uppercase;text-align:center}
 #nombres .vs{flex:0 0 6vmin;color:var(--gold);font-size:2.6vmin}
 #pen{text-align:center;margin-top:1.6vmin;font-family:var(--mono);font-weight:700;font-size:2.6vmin;letter-spacing:.4vmin;color:var(--gold2)}
 /* pie */
-#pie{left:5vmin;right:5vmin;bottom:3.5vmin;height:13vmin;display:flex;align-items:center;justify-content:space-between}
-#pie .gr{display:flex;align-items:center;gap:2vmin}
-#pie .btn{animation:press 8s infinite}
-@keyframes press{0%,88%,100%{transform:scale(1);filter:none}91%{transform:scale(.9)}95%{transform:scale(1.05);filter:drop-shadow(0 0 1.6vmin rgba(255,255,255,.45))}}
-#pie img.tor{height:3.6vmin} #pie img.giu{height:6.4vmin} #pie img.fv{height:6.2vmin} #pie img.esc5{height:12vmin}
-#pie .sepv{position:absolute;left:0;right:0;top:-3vmin;height:.2vmin;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
 /* overlays */
 .ov{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
 .ov.on{opacity:1}
@@ -133,8 +135,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 <body>
 <div id="stage">
   <div id="bg" class="abs"></div>
-  <canvas id="amb" class="abs"></canvas>
-  <div id="vig" class="abs"></div>
+  <div id="estelas" class="abs"></div>
 
   <div id="main" class="abs" style="inset:0;transition:opacity .5s">
     <div id="hdr" class="abs">
@@ -154,11 +155,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
       <div id="nombres"><div id="nomL"></div><div class="vs X">VS</div><div id="nomV"></div></div>
       <div id="pen"></div>
     </div>
-    <div id="pie" class="abs"><div class="sepv"></div>
-      <div class="gr btn"><img class="tor" src="assets/torneos-palabra.svg" alt="Torneos"><img class="giu" src="assets/giuliano-motos.svg" alt="Giuliano Motos"></div>
-      <img class="esc5 btn" src="assets/liga-escudo-vector.svg" alt="Liga F5" style="animation-delay:.35s">
-      <img class="fv btn" src="assets/formosa-ventas.png" alt="Formosa Ventas" style="animation-delay:.7s">
-    </div>
+    <div id="cards" class="abs"></div>
   </div>
 
   <div id="ovIdle" class="abs ov">
@@ -181,97 +178,41 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo');
-// Fondo "estadio colmado" (pedido del usuario, 2026-12-02): todo en escala de grises. Tribuna llena
-// de gente en perspectiva (siluetas con hombros, brazos arriba, banderas), mucho humo que sube y
-// bengalas blancas que se prenden cada tanto en distintos lugares de la tribuna, con chispas y más
-// humo mientras arden; papelitos blancos/grises cayendo. Canvas, nada se repite igual.
+// Fondo negro con estelas de oro que cruzan cada tanto, y de la mitad para abajo las tarjetas
+// (escudo, LIGA, Giuliano, Formosa Ventas) que se presionan en ola cada 4 s, como el video de las
+// tarjetas (pedido del usuario, 2026-12-02).
 (function () {
-  const cv = document.getElementById('amb'), cx = cv.getContext('2d');
-  let W = 0, H = 0, fondo = null, frente = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function persona(g, x, y, r, col, brazos) {
-    g.fillStyle = col;
-    const hw = r * rnd(1.35, 1.7);                       // media espalda
-    g.beginPath(); g.ellipse(x, y + r * 2.1, hw, r * 1.25, 0, Math.PI, 0); g.fill();   // hombros
-    g.fillRect(x - hw, y + r * 2.05, hw * 2, r * 6);     // torso
-    g.beginPath(); g.ellipse(x, y + r * 1.55, r * .42, r * .5, 0, 0, 6.28); g.fill();  // cuello
-    g.beginPath(); g.ellipse(x + rnd(-r * .1, r * .1), y, r * .82, r, 0, 0, 6.28); g.fill(); // cabeza
-    if (brazos) {
-      const lados = brazos === 2 ? [-1, 1] : [Math.random() < .5 ? -1 : 1];
-      lados.forEach(sd => { g.save(); g.translate(x + sd * hw * .8, y + r * 2.1); g.rotate(sd * rnd(.05, .55) + Math.PI);
-        g.fillRect(-r * .32, 0, r * .64, r * 3.6); g.beginPath(); g.arc(0, r * 3.7, r * .42, 0, 6.28); g.fill(); g.restore(); });
-    }
+  const cont = document.getElementById('estelas');
+  function estela() {
+    const e = document.createElement('div'); e.className = 'estela';
+    e.style.top = rnd(4, 96) + 'vmin'; e.style.left = '0'; e.style.rotate = rnd(-22, 22) + 'deg';
+    e.style.animationDuration = rnd(1.2, 2) + 's'; cont.appendChild(e);
+    setTimeout(() => e.remove(), 2200);
+    if (Math.random() < .35) setTimeout(estela, rnd(150, 400));
+    setTimeout(estela, rnd(2800, 6500));
   }
-  function tribuna(desde, hasta, oscuroLejos, oscuroCerca, dens) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    let y = H * desde;
-    while (y < H * hasta) {
-      const k = (y / H - .3) / .75;                      // 0 lejos -> 1 cerca
-      const r = W * (0.007 + Math.max(0, k) * 0.018);
-      const v = Math.round(oscuroLejos + (oscuroCerca - oscuroLejos) * Math.min(1, Math.max(0, k)));
-      for (let x = -r * 2; x < W + r * 2; x += r * rnd(2.3, 3.1) / dens) {
-        const shade = Math.max(0, v + (Math.random() < .18 ? rnd(8, 22) : rnd(-5, 5)) | 0);
-        const ar = Math.random(); persona(g, x, y + rnd(-r * .5, r * .5), r * rnd(.9, 1.1), `rgb(${shade},${shade},${shade})`, ar < .1 ? 2 : ar < .22 ? 1 : 0);
-        if (Math.random() < .012) { g.fillStyle = `rgb(${shade + 10},${shade + 10},${shade + 10})`; g.save(); g.translate(x, y - r * 4); g.rotate(rnd(-.2, .2)); g.fillRect(0, 0, r * rnd(7, 12), r * rnd(3.5, 5)); g.restore(); }
-      }
-      y += r * 1.9;
-    }
-    return c;
-  }
-  function size() { const rc = cv.getBoundingClientRect(); W = cv.width = Math.round(rc.width); H = cv.height = Math.round(rc.height);
-    fondo = tribuna(.36, .86, 40, 14, 1); frente = tribuna(.86, 1.08, 9, 3, 1); }
-  window.addEventListener('resize', size);
-  const humo = [], chispas = [], papeles = [], bengalas = [];
-  const nuevoHumo = (x, y, fuerte) => ({ x: x ?? rnd(-.05, 1.05), y: y ?? rnd(.75, 1.05), r: rnd(.07, .16) * (fuerte ? .7 : 1), vx: rnd(-.00035, .00035), vy: rnd(-.0008, -.0003),
-    a: 0, max: fuerte ? rnd(.14, .22) : rnd(.04, .09), g: rnd(120, 185) | 0 });
-  for (let i = 0; i < 70; i++) { const h = nuevoHumo(); h.y = rnd(.1, 1.05); h.a = h.max * rnd(.4, 1); humo.push(h); }
-  const nuevoPapel = () => ({ x: rnd(0, 1), y: rnd(-.1, 0), vy: rnd(.0006, .0014), vx: rnd(-.0004, .0004), w: rnd(3, 7), h: rnd(6, 12), rot: rnd(0, 6.28), vr: rnd(-.06, .06),
-    g: rnd(170, 255) | 0, a: rnd(.15, .35) });
-  for (let i = 0; i < 50; i++) { const p = nuevoPapel(); p.y = rnd(0, 1); papeles.push(p); }
-  let proxBengala = 1500, t0 = performance.now();
-  function frame(now) {
-    const dt = Math.min(3, (now - t0) / 16.7), ms = now - t0; t0 = now;
-    if (!W) size();
-    cx.clearRect(0, 0, W, H);
-    cx.drawImage(fondo, 0, 0);
-    // bengalas: se prenden cada tanto en algún lugar de la tribuna
-    proxBengala -= ms;
-    if (proxBengala <= 0 && bengalas.length < 4) { bengalas.push({ x: rnd(.04, .96), y: rnd(.55, .97), vida: 0, dura: rnd(5000, 10000), f: rnd(0, 6) }); proxBengala = rnd(2500, 6500); }
-    cx.globalCompositeOperation = 'screen';
-    for (let i = bengalas.length - 1; i >= 0; i--) { const b = bengalas[i]; b.vida += ms; b.f += .35 * dt;
-      const ent = Math.min(1, b.vida / 500), sal = Math.min(1, (b.dura - b.vida) / 1200); if (b.vida > b.dura) { bengalas.splice(i, 1); continue; }
-      const fl = Math.max(0, Math.min(ent, sal)) * (.7 + .3 * Math.sin(b.f) * Math.sin(b.f * 2.7 + 1));
-      const R = W * .16 * fl + 1, gr = cx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, R);
-      gr.addColorStop(0, `rgba(255,255,255,${.95 * fl})`); gr.addColorStop(.08, `rgba(240,240,240,${.6 * fl})`); gr.addColorStop(.35, `rgba(200,200,200,${.16 * fl})`); gr.addColorStop(1, 'rgba(200,200,200,0)');
-      cx.fillStyle = gr; cx.beginPath(); cx.arc(b.x * W, b.y * H, R, 0, 6.28); cx.fill();
-      if (Math.random() < .9 * dt * fl) chispas.push({ x: b.x, y: b.y, vx: rnd(-.002, .002), vy: rnd(-.007, -.003), l: 1 });
-      if (Math.random() < .12 * dt * fl) humo.push(nuevoHumo(b.x + rnd(-.01, .01), b.y - .01, true));
-    }
-    // humo (mucho, gris)
-    for (let i = humo.length - 1; i >= 0; i--) { const h = humo[i];
-      h.x += h.vx * dt; h.y += h.vy * dt; h.r += .00016 * dt;
-      h.a = Math.min(h.max, h.a + .0007 * dt); if (h.y < .45) h.a -= .0007 * dt;
-      if (h.a <= 0 || h.y < -.25) { if (humo.length > 90) humo.splice(i, 1); else humo[i] = nuevoHumo(); continue; }
-      const R = h.r * W, gr = cx.createRadialGradient(h.x * W, h.y * H, 0, h.x * W, h.y * H, R);
-      gr.addColorStop(0, `rgba(${h.g},${h.g},${h.g},${Math.max(0, h.a)})`); gr.addColorStop(1, `rgba(${h.g},${h.g},${h.g},0)`);
-      cx.fillStyle = gr; cx.beginPath(); cx.arc(h.x * W, h.y * H, R, 0, 6.28); cx.fill(); }
-    for (let i = chispas.length - 1; i >= 0; i--) { const c = chispas[i];
-      c.x += c.vx * dt; c.y += c.vy * dt; c.vy += .00013 * dt; c.l -= .02 * dt;
-      if (c.l <= 0) { chispas.splice(i, 1); continue; }
-      cx.fillStyle = `rgba(255,255,255,${.85 * c.l})`; cx.fillRect(c.x * W, c.y * H, 2, 2); }
-    cx.globalCompositeOperation = 'source-over';
-    // primeras filas (más cerca), saltando un poquito
-    cx.drawImage(frente, 0, Math.sin(now / 260) * 2.2);
-    // papelitos
-    papeles.forEach((p, i) => {
-      p.y += p.vy * dt; p.x += (p.vx + Math.sin(now / 900 + i) * .0003) * dt; p.rot += p.vr * dt;
-      if (p.y > 1.05) papeles[i] = nuevoPapel();
-      cx.save(); cx.globalAlpha = p.a; cx.translate(p.x * W, p.y * H); cx.rotate(p.rot); cx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) + .15);
-      cx.fillStyle = `rgb(${p.g},${p.g},${p.g})`; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
-    });
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  setTimeout(estela, 1200);
+  const NC = 6, NR = 3, G = 1.3, CW = (100 - (NC + 1) * G) / NC, CH = (34 - (NR + 1) * G) / NR;
+  const it = [['assets/liga-escudo-vector.svg', `height:${CH * .74}vmin`], ['assets/liga-palabra.svg', `width:${CW * .7}vmin`],
+              ['assets/giuliano-motos.svg', `width:${CW * .76}vmin`], ['assets/formosa-ventas.png', `width:${CW * .72}vmin`]];
+  let h = '';
+  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const [src, st] = it[(c + 2 * r) % 4];
+    h += `<div class="card" data-w="${c + r}" style="left:${G + c * (CW + G)}vmin;top:${G + r * (CH + G)}vmin;width:${CW}vmin;height:${CH}vmin"><img src="${src}" style="${st}" alt=""></div>`; }
+  document.getElementById('cards').innerHTML = h;
+  const cards = [...document.querySelectorAll('#cards .card')];
+  const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const press = p => { if (p < 0 || p > .7) return [1, 0]; if (p < .14) return [1 - .08 * eo(p / .14), p / .14];
+    if (p < .42) return [.92 + .11 * eo((p - .14) / .28), 1 - (p - .14) / .56]; return [1.03 - .03 * eio((p - .42) / .28), Math.max(0, .5 - (p - .42) / .56)]; };
+  const t0 = performance.now();
+  (function loop(now) {
+    const c = ((now - t0) / 1000) % 4;
+    cards.forEach(el => { const [sc, g] = press(c - .4 - (+el.dataset.w) * .09);
+      el.style.transform = `scale(${sc})`; el.style.borderColor = `rgba(255,255,255,${.10 + .45 * g})`;
+      el.style.boxShadow = g > 0 ? `0 0 ${3.5 * g}vmin rgba(255,255,255,${.18 * g})` : 'none';
+      el.style.background = `linear-gradient(180deg,rgba(255,255,255,${.075 + .08 * g}),rgba(255,255,255,${.035 + .04 * g}))`; });
+    requestAnimationFrame(loop);
+  })(t0);
 })();
 const FASE_LABEL = { octavos: 'OCTAVOS', cuartos: 'CUARTOS DE FINAL', semis: 'SEMIFINAL', final: 'FINAL' };
 let partidos = [], equipos = {}, actual = null, prevGoles = {}, prevGoleadores = {}, overlay = null, iniciado = false;
