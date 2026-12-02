@@ -12,7 +12,7 @@
   detalles dorados para las finales, conectado a la planilla (goles, reloj, pausas, fase).
   Se abre en la compu que maneja la pantalla, a pantalla completa (tocar/clic en cualquier lado).
   Elige solo el partido que se está jugando; ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
-  (?demo=gol dispara un gol del local y ?demo=gol2 del visitante, ?demo=campeon la pantalla de campeón).
+  (con los escudos reales; &div=segunda para Franjamigos-La Camorra; ?demo=gol dispara un gol del local y ?demo=gol2 del visitante, ?demo=campeon la pantalla de campeón).
   Logo: el del Torneo Clausura (arriba y de fondo; la palabra LIGA queda para los videos). Cuando
   arranca el cronómetro el fondo queda quieto hasta que termina el partido. Cada gol (detectado por el cambio de goles) muestra
   GOL con el escudo y el goleador; al cerrar una final, CAMPEÓN con el escudo del ganador.
@@ -29,14 +29,13 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #bg{inset:0;background:radial-gradient(75vmin 70vmin at 50% 50%,#151515,#000 72%)}
 #wmWrap{inset:0;overflow:hidden;opacity:.11}
 #wm{left:0;top:0;width:100vmin;animation:sube 28s linear infinite}
-@keyframes sube{to{transform:translateY(calc(-2 * var(--pitch)))}}
+@keyframes sube{to{transform:translateY(calc(-3 * var(--pitch)))}}
 .wc{position:absolute;border-radius:.4vmin;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.25));border:.07vmin solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
-#bgEsc{left:50%;top:50%;width:84vmin;transform:translate(-50%,-50%);opacity:.07;animation:resp 8s ease-in-out infinite}
-@keyframes resp{50%{transform:translate(-50%,-50%) scale(1.05);opacity:.1}}
-#stage.jugando #wm,#stage.jugando #bgEsc{animation-play-state:paused}
+#stage.jugando #wm{animation-play-state:paused}
 #vig{inset:0;background:radial-gradient(60vmin 55vmin at 50% 50%,rgba(0,0,0,.55),transparent 80%)}
-#hdr{left:0;right:0;top:3.5vmin;display:flex;flex-direction:column;align-items:center}
-#hdr .clau{height:22vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
+#hdr{left:0;right:0;top:2.5vmin;display:flex;flex-direction:column;align-items:center}
+#hdr .fin{height:5.6vmin;margin-top:1.6vmin}
+#hdr .clau{height:33vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ligaIn{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
 #etiqueta{margin-top:1.4vmin;display:flex;align-items:center;gap:2vmin}
 #etiqueta .ln{width:14vmin;height:.22vmin;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6))}
@@ -44,7 +43,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #etiqueta span{font-size:4.6vmin;letter-spacing:.3vmin}
 #etiqueta img{height:6vmin}
 /* marcador: el mismo de "En vivo" (escudo de categoría | reloj | escudos y goles | franja), en negro y dorado */
-#sbWrap{left:4vmin;right:4vmin;top:38vmin}
+#sbWrap{left:4vmin;right:4vmin;top:47vmin}
 #vivo{display:flex;justify-content:center;margin-bottom:1.6vmin}
 #vivo div{display:flex;align-items:center;gap:1.2vmin;font-family:var(--mono);font-weight:700;font-size:2.2vmin;letter-spacing:.6vmin;color:#fff;background:#000;border:.2vmin solid rgba(212,175,55,.7);border-radius:99vmin;padding:.7vmin 2.4vmin}
 #vivo i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:blink 1.2s infinite}
@@ -70,7 +69,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #nombres .vs{flex:0 0 6vmin;color:var(--gold);font-size:2.6vmin}
 #pen{text-align:center;margin-top:1.6vmin;font-family:var(--mono);font-weight:700;font-size:2.6vmin;letter-spacing:.4vmin;color:var(--gold2)}
 /* pie */
-#pie{left:5vmin;right:5vmin;bottom:5vmin;height:14vmin;display:flex;align-items:center;justify-content:space-between}
+#pie{left:5vmin;right:5vmin;bottom:3.5vmin;height:13vmin;display:flex;align-items:center;justify-content:space-between}
 #pie .gr{display:flex;align-items:center;gap:2vmin}
 #pie .btn{animation:press 8s infinite}
 @keyframes press{0%,88%,100%{transform:scale(1);filter:none}91%{transform:scale(.9)}95%{transform:scale(1.05);filter:drop-shadow(0 0 1.6vmin rgba(255,255,255,.45))}}
@@ -120,7 +119,9 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #ovCamp .clau{position:absolute;top:3vmin;height:16vmin}
 .conf{position:absolute;top:-4vmin;width:1vmin;height:2vmin;background:linear-gradient(180deg,#F3D27A,#D4AF37);animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vmin) rotate(720deg)}}
-#ovIdle .clau{height:40vmin}
+#ovIdle .clau{height:62vmin;animation:resp2 6s ease-in-out infinite}
+@keyframes resp2{50%{transform:scale(1.04)}}
+#ovIdle .fin{height:9vmin;margin-top:4vmin}
 #ovIdle .prox{margin-top:4vmin;display:flex;align-items:center;gap:2vmin;font-size:4.4vmin;letter-spacing:.3vmin}
 #ovIdle .prox img{height:6vmin}
 #ovIdle .vs{margin-top:3vmin;display:flex;align-items:center;gap:6vmin}
@@ -137,13 +138,12 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 <div id="stage">
   <div id="bg" class="abs"></div>
   <div id="wmWrap" class="abs"><div id="wm" class="abs"></div></div>
-  <img id="bgEsc" class="abs" src="assets/logo-clausura.png" alt="">
   <div id="vig" class="abs"></div>
 
   <div id="main" class="abs" style="inset:0;transition:opacity .5s">
     <div id="hdr" class="abs">
       <img class="clau" src="assets/logo-clausura.png" alt="Torneo Clausura Giuliano Motos">
-      <div id="etiqueta"><div class="ln"></div><span class="X" id="etqTxt">FINAL</span><img id="divShield" src="assets/shield-primera.png" alt=""><div class="ln r"></div></div>
+      <img class="fin" src="assets/finales-palabra.svg" alt="FINALES">
     </div>
     <div id="sbWrap" class="abs">
       <div id="vivo"><div><i></i><span id="vivoTxt">EN VIVO</span></div></div>
@@ -167,9 +167,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 
   <div id="ovIdle" class="abs ov">
     <img class="clau" src="assets/logo-clausura.png" alt="Torneo Clausura Giuliano Motos">
-    <div class="prox"><span class="X" id="idleTit">PRÓXIMO</span><img id="idleShield" src="assets/shield-primera.png" alt=""></div>
-    <div class="vs" id="idleVs"></div>
-    <div class="hora X" id="idleHora"></div>
+    <img class="fin" src="assets/finales-palabra.svg" alt="FINALES">
   </div>
   <div id="ovGol" class="abs ov"><div class="wipe"><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i></div>
     <div class="big X" id="golTxt"></div><div class="gline"></div>
@@ -187,13 +185,12 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo');
-// grilla de tarjetas de marca de agua (igual a los carteles): escudo, Clausura, Giuliano, Formosa Ventas
+// grilla de tarjetas de marca de agua (igual a los carteles): escudo, Giuliano, Formosa Ventas
 (function () {
   const NC = 8, NR = 16, G = 0.75, CW = (100 - (NC + 1) * G) / NC, CH = CW * 0.62, P = CH + G;
-  const it = [['assets/liga-escudo-vector.svg', `height:${CH * .74}vmin`], ['assets/logo-clausura.png', `height:${CH * .86}vmin`],
-              ['assets/giuliano-motos.svg', `width:${CW * .76}vmin`], ['assets/formosa-ventas.png', `width:${CW * .72}vmin`]];
+  const it = [['assets/liga-escudo-vector.svg', `height:${CH * .74}vmin`], ['assets/giuliano-motos.svg', `width:${CW * .76}vmin`], ['assets/formosa-ventas.png', `width:${CW * .72}vmin`]];
   let h = '';
-  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const [src, st] = it[(c + 2 * r) % 4];
+  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const [src, st] = it[(c + r) % 3];
     h += `<div class="wc" style="left:${G + c * (CW + G)}vmin;top:${G + r * P}vmin;width:${CW}vmin;height:${CH}vmin"><img src="${src}" style="${st}" alt=""></div>`; }
   const wm = document.getElementById('wm'); wm.innerHTML = h; wm.style.setProperty('--pitch', P + 'vmin');
 })();
@@ -268,16 +265,13 @@ function render() {
   $('ovIdle').classList.toggle('on', !jugando);
   $('stage').classList.toggle('jugando', !!p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo'].includes(fase));
   $('main').style.opacity = jugando ? 1 : 0;
-  if (!p) { $('idleTit').textContent = 'LIGA F5 · FORMOSA'; $('idleVs').innerHTML = ''; $('idleHora').textContent = ''; return; }
+  if (!p) return;
   const seg = p.division === 'Segunda';
   const etapa = p.fase ? (FASE_LABEL[p.fase] || p.fase.toUpperCase()) : `FECHA ${p.numeroFecha || ''}`;
   const shield = seg ? 'assets/shield-segunda.png' : 'assets/shield-primera.png';
-  $('divShield').src = shield; $('sbCat').src = shield; $('idleShield').src = shield;
-  $('etqTxt').textContent = etapa;
+  $('sbCat').src = shield;
   if (!jugando) {
-    $('idleTit').textContent = `PRÓXIMO · ${etapa}`;
-    $('idleVs').innerHTML = `<div class="esc">${escudoHtml(p.equipoLocalId, p.equipoLocalNombre)}</div><span class="v X">VS</span><div class="esc">${escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre)}</div>`;
-    $('idleHora').textContent = p.horario ? `${p.horario} HS` : '';
+    // antes del partido: solo el logo del Clausura y FINALES (pedido del usuario)
     return;
   }
   $('escL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre);
@@ -396,7 +390,21 @@ if (DEMO) {
     horaArranque: new Date(ahora - 30 * 60000).toISOString(), horaFin1T: new Date(ahora - 24 * 60000).toISOString(), horaInicio2T: new Date(ahora - (17 * 60 + 23) * 1000).toISOString() }];
   if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
   if (DEMO === 'campeon') Object.assign(partidos[0], { golesLocal: 2, horaFin: new Date().toISOString() });
+  const seg = partidos[0].division === 'Segunda';
+  if (seg) Object.assign(partidos[0], { equipoLocalNombre: 'Franjamigos', equipoVisitanteNombre: 'La Camorra' });
   iniciado = true; render();
+  // escudos de verdad para la prueba: se leen de la base por nombre
+  try {
+  firebase.initializeApp({ apiKey: "AIzaSyDV75qM1_QrkIqCO403vq7GYSPiuDlnP9E", authDomain: "liga-f5-3d80c.firebaseapp.com", projectId: "liga-f5-3d80c" });
+  firebase.auth().signInAnonymously().catch(e => console.error(e));
+  firebase.auth().onAuthStateChanged(u => { if (!u) return;
+    firebase.firestore().collection('equipos').get().then(snap => {
+      const busca = re => { let r = null; snap.forEach(d => { const x = d.data(); if (!r && re.test(x.nombre || '') && x.escudo) r = x; }); return r; };
+      const a = busca(seg ? /franjamigos/i : /strongest/i), b = busca(seg ? /camorra/i : /sub\s*-?\s*21/i);
+      if (a) equipos.a = a; if (b) equipos.b = b; render();
+    }).catch(e => console.error(e));
+  });
+  } catch (e) { console.error(e); }
   if (DEMO === 'gol2') setTimeout(() => { partidos[0] = { ...partidos[0], golesVisitante: 2, goleadores: [partidos[0].goleadores[0], { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 2 }] }; render(); }, 2500);
   if (DEMO === 'gol') setTimeout(() => { partidos[0] = { ...partidos[0], golesLocal: 2, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 2 }, partidos[0].goleadores[1]] }; render(); }, 2500);
 } else {
