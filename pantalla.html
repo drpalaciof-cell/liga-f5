@@ -26,16 +26,9 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .abs{position:absolute}
 .X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
 /* fondo: el negro de los carteles, con las tarjetas de marca de agua subiendo despacio */
-#bg{inset:0;background:radial-gradient(90vmin 70vmin at 50% 115%,#1a1210,transparent 70%),radial-gradient(75vmin 70vmin at 50% 45%,#121212,#000 72%)}
+#bg{inset:0;background:radial-gradient(90vmin 70vmin at 50% 115%,#1b1b1b,transparent 70%),radial-gradient(75vmin 70vmin at 50% 45%,#121212,#000 72%)}
 #amb{inset:0;width:100%;height:100%}
-.haz{position:absolute;top:-20vmin;width:46vmin;height:150vmin;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,transparent 75%);
-  clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);filter:blur(1.2vmin);mix-blend-mode:screen}
-.haz.l{left:-6vmin;animation:barre 14s ease-in-out infinite}
-.haz.r{right:-6vmin;animation:barre 14s ease-in-out infinite reverse}
-@keyframes barre{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(-8deg)}}
-.haz.r{transform-origin:50% 0}
-.foco{position:absolute;top:-3vmin;width:12vmin;height:5vmin;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.35) 45%,transparent);filter:blur(.3vmin)}
-#vig{inset:0;background:radial-gradient(60vmin 55vmin at 50% 50%,rgba(0,0,0,.55),transparent 80%)}
+#vig{inset:0;background:radial-gradient(62vmin 52vmin at 50% 45%,rgba(0,0,0,.6),transparent 85%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%)}
 #hdr{left:0;right:0;top:2.5vmin;display:flex;flex-direction:column;align-items:center}
 #hdr .fin{height:5.6vmin;margin-top:1.6vmin}
 #hdr .clau{height:33vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
@@ -140,8 +133,6 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 <body>
 <div id="stage">
   <div id="bg" class="abs"></div>
-  <div class="haz l"></div><div class="haz r"></div>
-  <div class="foco" style="left:4vmin"></div><div class="foco" style="right:4vmin"></div>
   <canvas id="amb" class="abs"></canvas>
   <div id="vig" class="abs"></div>
 
@@ -190,76 +181,93 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo');
-// Fondo "clima de cancha" (pedido del usuario, 2026-12-02): humo de bengalas que sube, bengalas
-// de luz encendidas en la tribuna (abajo) con chispas, la silueta de la hinchada y papelitos
-// cayendo. Todo tenue, de fondo; dibujado en un canvas para que no se repita.
+// Fondo "estadio colmado" (pedido del usuario, 2026-12-02): todo en escala de grises. Tribuna llena
+// de gente en perspectiva (siluetas con hombros, brazos arriba, banderas), mucho humo que sube y
+// bengalas blancas que se prenden cada tanto en distintos lugares de la tribuna, con chispas y más
+// humo mientras arden; papelitos blancos/grises cayendo. Canvas, nada se repite igual.
 (function () {
   const cv = document.getElementById('amb'), cx = cv.getContext('2d');
-  let W = 0, H = 0;
+  let W = 0, H = 0, fondo = null, frente = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function size() { const r = cv.getBoundingClientRect(); W = cv.width = Math.round(r.width); H = cv.height = Math.round(r.height); hinchada = null; }
-  window.addEventListener('resize', size);
-  // bengalas de luz: puntos fijos en la tribuna que titilan
-  const bengalas = [0.08, 0.27, 0.52, 0.71, 0.93].map(x => ({ x, y: rnd(.9, .97), col: Math.random() < .7 ? [255, 60, 40] : [255, 170, 60], f: rnd(0, 6) }));
-  const humo = [], chispas = [], papeles = [];
-  const nuevoHumo = (b) => ({ x: (b ? b.x : rnd(0, 1)), y: 1.02, r: rnd(.08, .2), vx: rnd(-.0004, .0004), vy: rnd(-.0009, -.0004), a: 0, max: rnd(.08, .17),
-    col: b ? (b.col[0] > 250 && b.col[1] < 100 ? [200, 70, 70] : [210, 150, 90]) : [190, 190, 200], life: 0 });
-  for (let i = 0; i < 26; i++) { const h = nuevoHumo(Math.random() < .5 ? bengalas[i % 5] : null); h.y = rnd(.3, 1.05); h.life = rnd(0, 400); h.a = h.max; humo.push(h); }
-  const nuevoPapel = () => ({ x: rnd(0, 1), y: rnd(-.1, 0), vy: rnd(.0006, .0015), vx: rnd(-.0004, .0004), w: rnd(3, 7), h: rnd(6, 12), rot: rnd(0, 6.28), vr: rnd(-.06, .06),
-    col: ['#ffffff', '#d9d9d9', '#bfc7d5', '#e8e8e8', '#D4AF37'][Math.floor(rnd(0, 5))], a: rnd(.18, .38) });
-  for (let i = 0; i < 55; i++) { const p = nuevoPapel(); p.y = rnd(0, 1); papeles.push(p); }
-  let hinchada = null;
-  function dibujarHinchada() { // silueta de cabezas y brazos, una sola vez
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = '#050505';
-    for (let fila = 0; fila < 3; fila++) {
-      const base = H * (0.93 + fila * 0.03), rr = W * (0.016 + fila * 0.004);
-      for (let x = -rr; x < W + rr; x += rr * rnd(1.6, 2.2)) {
-        const y = base + rnd(-rr * .4, rr * .4);
-        g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill();
-        g.fillRect(x - rr * 1.3, y + rr * .6, rr * 2.6, H);
-        if (Math.random() < .12) { g.save(); g.translate(x, y); g.rotate(rnd(-.5, .5)); g.fillRect(-rr * .25, -rr * 4.2, rr * .5, rr * 3.6); g.restore(); }
-      }
+  function persona(g, x, y, r, col, brazos) {
+    g.fillStyle = col;
+    const hw = r * rnd(1.35, 1.7);                       // media espalda
+    g.beginPath(); g.ellipse(x, y + r * 2.1, hw, r * 1.25, 0, Math.PI, 0); g.fill();   // hombros
+    g.fillRect(x - hw, y + r * 2.05, hw * 2, r * 6);     // torso
+    g.beginPath(); g.ellipse(x, y + r * 1.55, r * .42, r * .5, 0, 0, 6.28); g.fill();  // cuello
+    g.beginPath(); g.ellipse(x + rnd(-r * .1, r * .1), y, r * .82, r, 0, 0, 6.28); g.fill(); // cabeza
+    if (brazos) {
+      const lados = brazos === 2 ? [-1, 1] : [Math.random() < .5 ? -1 : 1];
+      lados.forEach(sd => { g.save(); g.translate(x + sd * hw * .8, y + r * 2.1); g.rotate(sd * rnd(.05, .55) + Math.PI);
+        g.fillRect(-r * .32, 0, r * .64, r * 3.6); g.beginPath(); g.arc(0, r * 3.7, r * .42, 0, 6.28); g.fill(); g.restore(); });
     }
-    hinchada = c;
   }
-  let t0 = performance.now();
+  function tribuna(desde, hasta, oscuroLejos, oscuroCerca, dens) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    let y = H * desde;
+    while (y < H * hasta) {
+      const k = (y / H - .3) / .75;                      // 0 lejos -> 1 cerca
+      const r = W * (0.007 + Math.max(0, k) * 0.018);
+      const v = Math.round(oscuroLejos + (oscuroCerca - oscuroLejos) * Math.min(1, Math.max(0, k)));
+      for (let x = -r * 2; x < W + r * 2; x += r * rnd(2.3, 3.1) / dens) {
+        const shade = Math.max(0, v + (Math.random() < .18 ? rnd(8, 22) : rnd(-5, 5)) | 0);
+        const ar = Math.random(); persona(g, x, y + rnd(-r * .5, r * .5), r * rnd(.9, 1.1), `rgb(${shade},${shade},${shade})`, ar < .1 ? 2 : ar < .22 ? 1 : 0);
+        if (Math.random() < .012) { g.fillStyle = `rgb(${shade + 10},${shade + 10},${shade + 10})`; g.save(); g.translate(x, y - r * 4); g.rotate(rnd(-.2, .2)); g.fillRect(0, 0, r * rnd(7, 12), r * rnd(3.5, 5)); g.restore(); }
+      }
+      y += r * 1.9;
+    }
+    return c;
+  }
+  function size() { const rc = cv.getBoundingClientRect(); W = cv.width = Math.round(rc.width); H = cv.height = Math.round(rc.height);
+    fondo = tribuna(.36, .86, 40, 14, 1); frente = tribuna(.86, 1.08, 9, 3, 1); }
+  window.addEventListener('resize', size);
+  const humo = [], chispas = [], papeles = [], bengalas = [];
+  const nuevoHumo = (x, y, fuerte) => ({ x: x ?? rnd(-.05, 1.05), y: y ?? rnd(.75, 1.05), r: rnd(.07, .16) * (fuerte ? .7 : 1), vx: rnd(-.00035, .00035), vy: rnd(-.0008, -.0003),
+    a: 0, max: fuerte ? rnd(.14, .22) : rnd(.04, .09), g: rnd(120, 185) | 0 });
+  for (let i = 0; i < 70; i++) { const h = nuevoHumo(); h.y = rnd(.1, 1.05); h.a = h.max * rnd(.4, 1); humo.push(h); }
+  const nuevoPapel = () => ({ x: rnd(0, 1), y: rnd(-.1, 0), vy: rnd(.0006, .0014), vx: rnd(-.0004, .0004), w: rnd(3, 7), h: rnd(6, 12), rot: rnd(0, 6.28), vr: rnd(-.06, .06),
+    g: rnd(170, 255) | 0, a: rnd(.15, .35) });
+  for (let i = 0; i < 50; i++) { const p = nuevoPapel(); p.y = rnd(0, 1); papeles.push(p); }
+  let proxBengala = 1500, t0 = performance.now();
   function frame(now) {
-    const dt = Math.min(3, (now - t0) / 16.7); t0 = now;
+    const dt = Math.min(3, (now - t0) / 16.7), ms = now - t0; t0 = now;
     if (!W) size();
     cx.clearRect(0, 0, W, H);
-    // humo
+    cx.drawImage(fondo, 0, 0);
+    // bengalas: se prenden cada tanto en algún lugar de la tribuna
+    proxBengala -= ms;
+    if (proxBengala <= 0 && bengalas.length < 4) { bengalas.push({ x: rnd(.04, .96), y: rnd(.55, .97), vida: 0, dura: rnd(5000, 10000), f: rnd(0, 6) }); proxBengala = rnd(2500, 6500); }
     cx.globalCompositeOperation = 'screen';
-    humo.forEach((h, i) => {
-      h.x += h.vx * dt; h.y += h.vy * dt; h.r += .00012 * dt; h.life += dt;
-      h.a = Math.min(h.max, h.a + .0006 * dt); if (h.y < .35) h.a -= .0012 * dt;
-      if (h.a <= 0 || h.y < -.2) humo[i] = nuevoHumo(Math.random() < .55 ? bengalas[Math.floor(rnd(0, 5))] : null);
-      const R = h.r * W, gr = cx.createRadialGradient(h.x * W, h.y * H, 0, h.x * W, h.y * H, R);
-      gr.addColorStop(0, `rgba(${h.col},${Math.max(0, h.a)})`); gr.addColorStop(1, `rgba(${h.col},0)`);
-      cx.fillStyle = gr; cx.beginPath(); cx.arc(h.x * W, h.y * H, R, 0, 6.28); cx.fill();
-    });
-    // bengalas de luz + chispas
-    bengalas.forEach(b => {
-      b.f += .25 * dt; const fl = .65 + .35 * Math.sin(b.f) * Math.sin(b.f * 2.3 + 1);
-      const R = W * .14 * fl, gr = cx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, R);
-      gr.addColorStop(0, `rgba(255,240,220,${.75 * fl})`); gr.addColorStop(.12, `rgba(${b.col},${.5 * fl})`); gr.addColorStop(1, `rgba(${b.col},0)`);
+    for (let i = bengalas.length - 1; i >= 0; i--) { const b = bengalas[i]; b.vida += ms; b.f += .35 * dt;
+      const ent = Math.min(1, b.vida / 500), sal = Math.min(1, (b.dura - b.vida) / 1200); if (b.vida > b.dura) { bengalas.splice(i, 1); continue; }
+      const fl = Math.max(0, Math.min(ent, sal)) * (.7 + .3 * Math.sin(b.f) * Math.sin(b.f * 2.7 + 1));
+      const R = W * .16 * fl + 1, gr = cx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, R);
+      gr.addColorStop(0, `rgba(255,255,255,${.95 * fl})`); gr.addColorStop(.08, `rgba(240,240,240,${.6 * fl})`); gr.addColorStop(.35, `rgba(200,200,200,${.16 * fl})`); gr.addColorStop(1, 'rgba(200,200,200,0)');
       cx.fillStyle = gr; cx.beginPath(); cx.arc(b.x * W, b.y * H, R, 0, 6.28); cx.fill();
-      if (Math.random() < .5 * dt) chispas.push({ x: b.x, y: b.y, vx: rnd(-.0016, .0016), vy: rnd(-.006, -.0025), l: 1, col: b.col });
-    });
+      if (Math.random() < .9 * dt * fl) chispas.push({ x: b.x, y: b.y, vx: rnd(-.002, .002), vy: rnd(-.007, -.003), l: 1 });
+      if (Math.random() < .12 * dt * fl) humo.push(nuevoHumo(b.x + rnd(-.01, .01), b.y - .01, true));
+    }
+    // humo (mucho, gris)
+    for (let i = humo.length - 1; i >= 0; i--) { const h = humo[i];
+      h.x += h.vx * dt; h.y += h.vy * dt; h.r += .00016 * dt;
+      h.a = Math.min(h.max, h.a + .0007 * dt); if (h.y < .45) h.a -= .0007 * dt;
+      if (h.a <= 0 || h.y < -.25) { if (humo.length > 90) humo.splice(i, 1); else humo[i] = nuevoHumo(); continue; }
+      const R = h.r * W, gr = cx.createRadialGradient(h.x * W, h.y * H, 0, h.x * W, h.y * H, R);
+      gr.addColorStop(0, `rgba(${h.g},${h.g},${h.g},${Math.max(0, h.a)})`); gr.addColorStop(1, `rgba(${h.g},${h.g},${h.g},0)`);
+      cx.fillStyle = gr; cx.beginPath(); cx.arc(h.x * W, h.y * H, R, 0, 6.28); cx.fill(); }
     for (let i = chispas.length - 1; i >= 0; i--) { const c = chispas[i];
-      c.x += c.vx * dt; c.y += c.vy * dt; c.vy += .00012 * dt; c.l -= .022 * dt;
+      c.x += c.vx * dt; c.y += c.vy * dt; c.vy += .00013 * dt; c.l -= .02 * dt;
       if (c.l <= 0) { chispas.splice(i, 1); continue; }
-      cx.fillStyle = `rgba(255,${180 + 60 * c.l | 0},120,${.7 * c.l})`; cx.fillRect(c.x * W, c.y * H, 2, 2); }
+      cx.fillStyle = `rgba(255,255,255,${.85 * c.l})`; cx.fillRect(c.x * W, c.y * H, 2, 2); }
     cx.globalCompositeOperation = 'source-over';
-    // hinchada (silueta) por delante del humo bajo
-    if (!hinchada) dibujarHinchada();
-    cx.globalAlpha = .9; cx.drawImage(hinchada, 0, 0); cx.globalAlpha = 1;
+    // primeras filas (más cerca), saltando un poquito
+    cx.drawImage(frente, 0, Math.sin(now / 260) * 2.2);
     // papelitos
     papeles.forEach((p, i) => {
       p.y += p.vy * dt; p.x += (p.vx + Math.sin(now / 900 + i) * .0003) * dt; p.rot += p.vr * dt;
       if (p.y > 1.05) papeles[i] = nuevoPapel();
       cx.save(); cx.globalAlpha = p.a; cx.translate(p.x * W, p.y * H); cx.rotate(p.rot); cx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) + .15);
-      cx.fillStyle = p.col; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+      cx.fillStyle = `rgb(${p.g},${p.g},${p.g})`; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
     });
     requestAnimationFrame(frame);
   }
