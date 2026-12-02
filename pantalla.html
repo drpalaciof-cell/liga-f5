@@ -273,7 +273,7 @@ function escudoHtml(id, nombre) {
 // (pedido del usuario, 2026-12-02); al resto se le sacan del escudo (los dos tonos más fuertes).
 const COLORES_FIJOS = [[/strongest/i, ['#1E5BFF', '#FFFFFF']], [/sub\s*-?\s*21/i, ['#E3262F', '#8E0E14']],
   [/franjamigos/i, ['#0B2A78', '#FFFFFF']],      // azul oscuro, más que Strongest
-  [/camorra/i, ['#12A0D7', '#FFFFFF']]];         // celeste Napoli
+  [/camorra/i, ['#12A0D7', '#5CC8F2']]];         // celeste Napoli (dos tonos de celeste, sin blanco)
 const coloresAuto = {};
 function coloresEquipo(id, nombre) {
   for (const [re, c] of COLORES_FIJOS) if (re.test(nombre || '') || re.test((equipos[id] || {}).nombre || '')) return c;
