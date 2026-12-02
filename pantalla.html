@@ -56,19 +56,20 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #etiqueta span{font-size:4.6vmin;letter-spacing:.3vmin}
 #etiqueta img{height:6vmin}
 /* marcador: el mismo de "En vivo" (escudo de categoría | reloj | escudos y goles | franja), en negro y dorado */
-#sbWrap{left:2vmin;right:2vmin;top:38vmin}
+#sbWrap{left:2vmin;right:2vmin;top:41vmin}
 #vivo{display:flex;justify-content:center;margin-bottom:1.2vmin}
 #vivo div{display:flex;align-items:center;gap:1.2vmin;font-family:var(--mono);font-weight:700;font-size:2.2vmin;letter-spacing:.6vmin;color:#fff;background:#000;border:.2vmin solid var(--cat);border-radius:99vmin;padding:.7vmin 2.4vmin}
-#vivo i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:blink 1.2s infinite}
+#vivo i{width:1.6vmin;height:1.6vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:late 1.1s ease-in-out infinite}
+@keyframes late{0%,100%{transform:scale(1);opacity:1;box-shadow:0 0 .6vmin #ff3b3b}50%{transform:scale(1.35);opacity:.55;box-shadow:0 0 2.2vmin #ff3b3b}}
 @keyframes blink{50%{opacity:.25}}
 .sb{--sb1:#000;--sb2:color-mix(in srgb,var(--cat2) 70%,#111);--sbac:var(--cat);display:flex;align-items:stretch;height:15vmin;border-radius:1vmin;overflow:hidden;box-shadow:0 2vmin 5vmin rgba(0,0,0,.8),0 0 0 .2vmin color-mix(in srgb,var(--cat) 45%,transparent);font-family:Arial,Helvetica,sans-serif}
 .sb-cat{flex-shrink:0;width:13vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
 .sb-cat img{width:10.5vmin;height:10.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin var(--cat))}
 .sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:23vmin;padding:0 1.8vmin}
-/* tiempo del partido (PT / ET / ST / FIN) antes del reloj, grande y en el color de la categoría */
-.sb-fase{flex-shrink:0;width:11vmin;display:flex;align-items:center;justify-content:center;background:var(--cat);color:#000;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:6.6vmin;letter-spacing:.2vmin;line-height:1}
+/* tiempo del partido (PT / ET / ST / FIN) antes del reloj, grande: fondo negro y letra blanca */
+.sb-fase{flex-shrink:0;width:11vmin;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:6.6vmin;letter-spacing:.2vmin;line-height:1}
 .sb-fase.fin{font-size:4.8vmin}
-.sb-fase.pre{background:#1a1a1a;color:#666}
+.sb-fase.pre{background:#000;color:#555}
 .sb-fase.et{animation:etb 1.4s ease-in-out infinite}
 @keyframes etb{50%{filter:brightness(1.35)}}
 #clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:7.4vmin;line-height:1;color:#0a0a0a;white-space:nowrap}
@@ -179,7 +180,6 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
         </div>
         <div class="sb-stripe"></div>
       </div>
-      <div id="nombres"><div id="nomL"></div><div class="vs X">VS</div><div id="nomV"></div></div>
       <div id="pen"></div>
     </div>
     <div id="cards" class="abs"></div>
@@ -328,12 +328,12 @@ function render() {
   $('idleShield').src = shield;
   $('escL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre);
   $('escV').innerHTML = escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre);
-  $('nomL').textContent = p.equipoLocalNombre || ''; $('nomV').textContent = p.equipoVisitanteNombre || '';
   const gl = p.golesLocal ?? 0, gv = p.golesVisitante ?? 0;
   setGol('gL', gl); setGol('gV', gv);
   $('pen').textContent = (p.penalesLocal != null && p.penalesVisitante != null) ? `PENALES ${p.penalesLocal} - ${p.penalesVisitante}` : '';
-  $('vivoTxt').textContent = !jugando ? `A PUNTO DE COMENZAR${p.horario ? ' · ' + p.horario + ' HS' : ''}` : fase === 'cerrado' ? 'FINAL DEL PARTIDO' : fase === 'entretiempo' ? 'ENTRETIEMPO' : fase === 'segundo_tiempo' ? 'EN VIVO · 2º TIEMPO' : 'EN VIVO · 1º TIEMPO';
-  $('vivo').querySelector('i').style.display = (fase === 'cerrado' || !jugando) ? 'none' : '';
+  // solo "EN VIVO" con el punto rojo latiendo mientras se juega (el tiempo ya está en el marcador)
+  $('vivoTxt').textContent = 'EN VIVO';
+  $('vivo').style.visibility = (jugando && fase !== 'cerrado') ? 'visible' : 'hidden';
   detectarGol(p, gl, gv);
   // Campeón: final cerrada con ganador (por goles o por penales)
   if (p.fase === 'final' && fase === 'cerrado') {
