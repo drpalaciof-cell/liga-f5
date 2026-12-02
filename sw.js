@@ -577,7 +577,9 @@
 // v114: planilla -- cronómetro grande (fondo blanco, número negro) y lista de partidos sin duplicados.
 // v130: pantalla.html (marcador de la pantalla LED) no pasa por el service worker -- siempre se
 // pide a la red, así cada deploy se ve al recargar, sin quedar la versión vieja guardada.
-const CACHE = 'ligaf5-v130';
+// v131: lo mismo para intro.html y campeon.html (pantalla LED) y todo lo que esas tres páginas cargan
+// (GSAP, confeti, copas, escudos): se miran por el referrer, así una actualización entra al toque.
+const CACHE = 'ligaf5-v131';
 const ASSETS = [
   './index.html',
   './planilla.html',
@@ -626,7 +628,9 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.endsWith('/pantalla.html')) return;
+  const LED = /\/(pantalla|intro|campeon)\.html$/;
+  if (LED.test(url.pathname)) return;
+  try { if (req.referrer && LED.test(new URL(req.referrer).pathname)) return; } catch (e) {}
   if (url.hostname.includes('firestore.googleapis.com') ||
       url.hostname.includes('firebase.googleapis.com') ||
       url.hostname.includes('identitytoolkit.googleapis.com')) return;

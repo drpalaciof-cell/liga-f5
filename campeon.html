@@ -12,7 +12,11 @@
   Una por equipo finalista, con sus colores: ?eq=strongest | sub21 | franjamigos | camorra
   Toda la pantalla: CAMPEÓN, el escudo bien grande dentro de la esfera de luz (la del minuto
   técnico), papelitos de sus colores y abajo la división y el Torneo Clausura.
-  Todas las animaciones son CSS (se pueden congelar cuadro a cuadro para exportar a video).
+  Entrada con GSAP (2026-12-02, versión con las skills de motion): baja un haz de luz, destello,
+  CAMPEÓN golpea letra por letra, se dibujan los anillos de la esfera, el escudo cae y al tocar
+  genera la onda expansiva, temblor y dos cañones de papelitos (canvas, assets/confeti.js); después
+  queda la lluvia de papelitos y los giros suaves de la esfera. ?render=1 deja todo pausado para
+  exportar a video cuadro a cuadro (window.__seek(t)).
 -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,50 +34,56 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 @keyframes gira{to{transform:rotate(360deg)}}
 /* CAMPEÓN */
 #tit{left:0;right:0;top:4vmin;text-align:center;font-size:19vmin;line-height:1;letter-spacing:.6vmin;padding:1vmin 2vmin 0 0;
-  text-shadow:0 0 3vmin var(--gl),0 0 7vmin color-mix(in srgb,var(--gl) 60%,transparent);animation:titIn 1.1s .2s cubic-bezier(.2,1.5,.3,1) both}
-@keyframes titIn{from{transform:scale(2.6);opacity:0;filter:blur(1.5vmin)}to{transform:none;opacity:1;filter:none}}
+  text-shadow:0 0 3vmin var(--gl),0 0 7vmin color-mix(in srgb,var(--gl) 60%,transparent)}
+#tit span{display:inline-block}
 /* esfera + escudo */
-#esfera{left:50%;top:51%;width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin;animation:esfIn 1s .5s cubic-bezier(.2,1.3,.3,1) both}
-@keyframes esfIn{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+#esfera{left:50%;top:51%;width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin}
 #esfera svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #esfera .r1{fill:none;stroke:var(--c1);stroke-width:1.6;filter:drop-shadow(0 0 1.2vmin var(--gl)) drop-shadow(0 0 2.6vmin var(--gl))}
 #esfera .r2{fill:none;stroke:var(--c2);stroke-width:.6;stroke-dasharray:3 6;opacity:.8;transform-origin:50% 50%;animation:gira 18s linear infinite}
 #esfera .r3{fill:none;stroke:var(--c1);stroke-width:.4;opacity:.55;transform-origin:50% 50%;animation:gira 26s linear infinite reverse;stroke-dasharray:40 20}
-.onda{position:absolute;inset:0;border-radius:50%;border:.5vmin solid var(--c1);opacity:0;animation:onda 3s ease-out infinite}
-.onda.b{animation-delay:1.5s}
+.onda{position:absolute;inset:0;border-radius:50%;border:.5vmin solid var(--c1);opacity:0;animation:onda 3s 3s ease-out infinite}
+.onda.b{animation-delay:4.5s}
+#golpe{position:absolute;inset:0;border-radius:50%;border:1.4vmin solid var(--c2);box-shadow:0 0 4vmin var(--gl),inset 0 0 4vmin var(--gl);opacity:0}
 @keyframes onda{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
-#escudo{position:absolute;inset:6vmin;display:flex;align-items:center;justify-content:center;animation:flota 4s ease-in-out 1.6s infinite}
-#escudo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1.6vmin 3vmin rgba(0,0,0,.7));animation:escIn 1.2s .8s cubic-bezier(.2,1.4,.3,1) both}
-@keyframes escIn{0%{transform:scale(0) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+#escudo{position:absolute;inset:6vmin;display:flex;align-items:center;justify-content:center;animation:flota 4s ease-in-out 3s infinite}
+#escudo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1.6vmin 3vmin rgba(0,0,0,.7));opacity:0}
 @keyframes flota{50%{transform:translateY(-1.4vmin) scale(1.03)}}
 /* brillo que cruza el escudo */
 #escudo::after{content:"";position:absolute;inset:0;-webkit-mask:var(--escmask) center/contain no-repeat;mask:var(--escmask) center/contain no-repeat;
-  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -200% 0/300% 100% no-repeat;animation:brilla 4s 2s ease-in-out infinite}
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -200% 0/300% 100% no-repeat;animation:brilla 4s 3s ease-in-out infinite}
 @keyframes brilla{0%,40%{background-position:-200% 0}80%,100%{background-position:200% 0}}
 /* pie */
-#nom{left:0;right:0;top:83.5vmin;text-align:center;font-size:7vmin;line-height:1;text-transform:uppercase;text-shadow:0 0 2.4vmin var(--gl);animation:subeIn .8s 1.3s ease-out both}
-#div{left:0;right:0;top:92vmin;display:flex;align-items:center;justify-content:center;gap:2.4vmin;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2.5vmin;letter-spacing:.6vmin;white-space:nowrap;animation:subeIn .8s 1.6s ease-out both}
+#nom{left:0;right:0;top:83.5vmin;text-align:center;font-size:7vmin;line-height:1;text-transform:uppercase;text-shadow:0 0 2.4vmin var(--gl);clip-path:inset(0 100% 0 0)}
+#div{left:0;right:0;top:92vmin;display:flex;align-items:center;justify-content:center;gap:2.4vmin;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2.5vmin;letter-spacing:.6vmin;white-space:nowrap;opacity:0}
 #div .ln{width:10vmin;height:.3vmin;background:linear-gradient(90deg,transparent,var(--c1))}
 #div .ln.r{background:linear-gradient(90deg,var(--c1),transparent)}
-@keyframes subeIn{from{transform:translateY(3vmin);opacity:0}to{transform:none;opacity:1}}
-/* papelitos */
-.p{position:absolute;top:-5vmin;width:1.3vmin;height:2.4vmin;border-radius:.2vmin;animation:cae linear infinite}
-@keyframes cae{0%{transform:translateY(0) rotate(0) rotateX(0)}100%{transform:translateY(112vmin) rotate(540deg) rotateX(720deg)}}
+/* haz de luz de la entrada, destello y papelitos */
+#haz{left:50%;top:0;width:34vmin;height:100vmin;margin-left:-17vmin;transform-origin:50% 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gl) 45%,transparent) 30%,#fff 50%,color-mix(in srgb,var(--gl) 45%,transparent) 70%,transparent);filter:blur(1.4vmin);opacity:0;mix-blend-mode:screen}
+#flash{inset:0;background:radial-gradient(70vmin 70vmin at 50% 50%,#fff,color-mix(in srgb,var(--gl) 60%,transparent) 45%,transparent 80%);opacity:0;mix-blend-mode:screen;pointer-events:none}
+#conf{inset:0;width:100%;height:100%;pointer-events:none}
+#cam{position:absolute;inset:0}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="cam">
   <div id="glow" class="abs"></div><div id="rayos" class="abs"></div>
-  <div id="papeles" class="abs" style="inset:0"></div>
-  <div id="tit" class="abs X">CAMPEÓN</div>
+  <div id="haz" class="abs"></div>
+  <div id="tit" class="abs X"></div>
   <div id="esfera" class="abs">
-    <div class="onda"></div><div class="onda b"></div>
+    <div class="onda"></div><div class="onda b"></div><div id="golpe"></div>
     <svg viewBox="0 0 100 100"><circle class="r1" cx="50" cy="50" r="48"/><circle class="r2" cx="50" cy="50" r="45"/><circle class="r3" cx="50" cy="50" r="51.5"/></svg>
     <div id="escudo"><img id="escImg" src="" alt=""></div>
   </div>
   <div id="nom" class="abs X"></div>
   <div id="div" class="abs"><div class="ln"></div><span id="divTxt"></span><div class="ln r"></div></div>
+  </div>
+  <canvas id="conf" class="abs"></canvas>
+  <div id="flash" class="abs"></div>
 </div>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/confeti.js"></script>
 <script>
 const EQUIPOS = {
   strongest:   { nombre: 'Strongest Team', div: 'PRIMERA DIVISIÓN', c1: '#1E5BFF', c2: '#FFFFFF', gl: '#1E5BFF', pap: ['#1E5BFF', '#FFFFFF', '#1E5BFF'] },
@@ -90,14 +100,40 @@ document.getElementById('escImg').src = src; st.style.setProperty('--escmask', `
 document.getElementById('nom').textContent = E.nombre;
 document.getElementById('divTxt').textContent = `${E.div} · TORNEO CLAUSURA`;
 document.title = `Campeón · ${E.nombre}`;
-// papelitos (aleatorio con semilla fija: siempre igual, sirve para exportar video)
-let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-let h = '';
-for (let i = 0; i < 170; i++) {
-  const w = 0.9 + rnd() * 0.8;
-  h += `<i class="p" style="left:${rnd() * 100}vmin;width:${w}vmin;height:${w * 1.9}vmin;background:${E.pap[i % 3]};animation-duration:${3.2 + rnd() * 3.4}s;animation-delay:${0.3 + rnd() * 3.5}s;opacity:${0.65 + rnd() * 0.35}"></i>`;
+document.getElementById('tit').innerHTML = 'CAMPEÓN'.split('').map(c => `<span>${c}</span>`).join('');
+// ---- entrada (GSAP) + papelitos en canvas; todo depende del tiempo t → se puede exportar a video
+const RENDER = new URLSearchParams(location.search).get('render') === '1';
+const cf = Confeti(document.getElementById('conf'), 7); cf.size(); addEventListener('resize', cf.size);
+const cols = E.pap;
+cf.canon(1.62, -.02, 1.02, 64, 24, 110, cols, 2.6); cf.canon(1.62, 1.02, 1.02, 116, 24, 110, cols, 2.6);
+let lluviaHasta = 2; const masLluvia = t => { while (lluviaHasta < t + 4) { cf.lluvia(lluviaHasta, lluviaHasta + 10, 230, cols); lluviaHasta += 10; } };
+masLluvia(0);
+const CIRC = 2 * Math.PI * 48;
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
+  .fromTo('#glow', { opacity: 0 }, { opacity: 1, duration: .6, ease: 'none' }, .5)
+  .fromTo('#rayos', { opacity: 0 }, { opacity: .22, duration: .6, ease: 'none' }, .5)
+  .fromTo('#haz', { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .5, ease: 'power3.in' }, 0)
+  .to('#haz', { opacity: 0, scaleX: 3, duration: .7, ease: 'power2.out' }, .5)
+  .fromTo('#flash', { opacity: 0 }, { opacity: 1, duration: .06, ease: 'none' }, .48).to('#flash', { opacity: 0, duration: .8, ease: 'power2.out' }, .54)
+  .fromTo('#tit span', { opacity: 0, scale: 2.6, y: '-4vmin', filter: 'blur(1.4vmin)' }, { opacity: 1, scale: 1, y: 0, filter: 'blur(0vmin)', duration: .5, ease: 'back.out(1.6)', stagger: .055 }, .55)
+  .fromTo('#esfera', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .9 }, .85)
+  .fromTo('#esfera .r1', { strokeDasharray: CIRC, strokeDashoffset: CIRC }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut' }, .85)
+  // el escudo cae y golpea
+  .fromTo('#escImg', { opacity: 0, y: '-45vmin', scale: 1.35, rotation: -8 }, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: .5, ease: 'power3.in' }, 1.12)
+  .fromTo('#escImg', { scaleY: .9, scaleX: 1.06 }, { scaleY: 1, scaleX: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 1.62)
+  .fromTo('#golpe', { opacity: 1, scale: .7 }, { opacity: 0, scale: 1.8, duration: 1, ease: 'power2.out' }, 1.62)
+  .fromTo('#cam', { x: 0, y: 0 }, { keyframes: { x: ['-1vmin', '.8vmin', '-.5vmin', '.2vmin', 0], y: ['.6vmin', '-.4vmin', '.2vmin', 0, 0] }, duration: .36, ease: 'none' }, 1.62)
+  .fromTo('#flash', { opacity: 0 }, { opacity: .55, duration: .05, ease: 'none', immediateRender: false }, 1.62).to('#flash', { opacity: 0, duration: .6 }, 1.67)
+  .fromTo('#nom', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .6, ease: 'power2.inOut' }, 2.0)
+  .fromTo('#div', { opacity: 0, y: '3vmin' }, { opacity: 1, y: 0, duration: .6 }, 2.3)
+  .to({}, { duration: .1 }, 3);
+// ver un instante t (para exportar): GSAP + animaciones CSS + papelitos
+window.__seek = t => { tl.time(Math.min(t, tl.duration())); document.getAnimations().forEach(a => { try { a.currentTime = t * 1000; } catch (e) {} }); masLluvia(t); cf.draw(t); };
+if (RENDER) { document.getAnimations().forEach(a => a.pause()); window.__seek(0); }
+else {
+  const t0 = performance.now(); tl.play(0);
+  (function loop(now) { const t = (now - t0) / 1000; masLluvia(t); if ((t | 0) % 15 === 0) cf.limpiar(t); cf.draw(t); requestAnimationFrame(loop); })(t0);
 }
-document.getElementById('papeles').innerHTML = h;
 document.body.addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
 </script>
 </body>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liga F5 · Intro de la final</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@1,50..150,700..900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<!--
+  INTRO DE LA FINAL para la pantalla LED de 2 x 2 m (pedido del usuario, 2026-12-02), edición
+  Clausura 2026 (Primera cian, Segunda naranja). Se pasa antes de cada final, aparte del marcador.
+    intro.html?div=primera   Strongest Team vs La Sub 21
+    intro.html?div=segunda   Franjamigos vs La Camorra
+  Opcionales: &l=strongest&v=sub21 (escudos de assets/escudos), &hold=1 (pasa una vez y queda en
+  la placa final), &render=1 (pausado, para exportar a video cuadro a cuadro).
+  Secuencia (14 s, en loop): estelas de luz que chocan → logo del Torneo Clausura → escudo de la
+  división + FINAL → la copa sube sobre el piso de luz → los dos escudos cara a cara → placa final con
+  sponsors → salida hacia adelante y vuelve a empezar. Todo con una línea de tiempo GSAP; el fondo
+  (cintas de luz y polvo) se dibuja en canvas en función del tiempo, así el video exportado es idéntico.
+  Las copas son las DEFINITIVAS (assets/copas, diseño del usuario): no se redibujan.
+-->
+<style>
+:root{--cat:#22d3ee;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Anybody',Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--disp)}
+#stage{position:relative;width:100vmin;height:100vmin;overflow:hidden;background:#000}
+#cam{position:absolute;inset:0;transform-origin:50% 52%}
+.abs{position:absolute}
+.X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
+#fx{inset:0;width:100%;height:100%}
+#flash{inset:0;background:radial-gradient(60vmin 60vmin at 50% 50%,#fff,color-mix(in srgb,var(--cat) 60%,transparent) 45%,transparent 75%);opacity:0;mix-blend-mode:screen;pointer-events:none}
+/* 1 · logo del torneo */
+#clau{left:50%;top:50%;width:62vmin;margin:-29vmin 0 0 -31vmin}
+#clau img{width:100%;filter:drop-shadow(0 0 3vmin color-mix(in srgb,var(--cat) 55%,transparent))}
+/* 2 · escudo de la división + FINAL (después se acomoda arriba) */
+#tit{left:50%;top:50%;width:70vmin;margin-left:-35vmin;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0}
+#tit .sh{height:22vmin;filter:drop-shadow(0 0 2.6vmin color-mix(in srgb,var(--cat) 70%,transparent))}
+#tit .fin{height:18vmin;margin-top:2vmin;filter:drop-shadow(0 0 2vmin color-mix(in srgb,var(--cat) 60%,transparent))}
+/* 3 · copa */
+#copaW{left:50%;top:23vmin;height:55vmin;transform:translateX(-50%)}
+#copa{position:relative;height:55vmin}
+#copa img{display:block;height:100%;filter:drop-shadow(0 0 1.6vmin color-mix(in srgb,var(--cat) 75%,transparent)) drop-shadow(0 0 5vmin color-mix(in srgb,var(--cat) 35%,transparent))}
+#copa .glint{position:absolute;inset:0;-webkit-mask:var(--cm) center/contain no-repeat;mask:var(--cm) center/contain no-repeat;mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 40%,color-mix(in srgb,var(--cat) 55%,#fff) 48%,#fff 50%,color-mix(in srgb,var(--cat) 55%,#fff) 52%,transparent 60%) 0 0/300% 100% no-repeat;background-position:var(--gx,150%) 0}
+#refl{position:absolute;left:0;right:0;top:100%;height:55vmin;transform:scaleY(-1);opacity:.22;-webkit-mask:linear-gradient(0deg,#000,transparent 38%);mask:linear-gradient(0deg,#000,transparent 38%)}
+#refl img{height:100%;display:block;margin:0 auto}
+#piso{left:50%;top:78vmin;width:96vmin;height:18vmin;margin:-9vmin 0 0 -48vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cat) 60%,transparent),color-mix(in srgb,var(--cat) 12%,transparent) 55%,transparent)}
+.aro{left:50%;top:78vmin;border-radius:50%;border:.35vmin solid var(--cat);box-shadow:0 0 1.6vmin var(--cat),inset 0 0 1.2vmin var(--cat)}
+/* 4 · cara a cara */
+.eq{top:34vmin;width:30vmin;display:flex;flex-direction:column;align-items:center}
+#eqL{left:2vmin}#eqR{right:2vmin}
+.eq .e{position:relative;width:26vmin;height:26vmin;display:flex;align-items:center;justify-content:center}
+.eq .e img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 2.2vmin var(--tc)) drop-shadow(0 1.4vmin 2vmin rgba(0,0,0,.8))}
+.eq .onda{position:absolute;left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:.6vmin solid var(--tc);opacity:0}
+.eq .n{margin-top:2.4vmin;font-size:4.6vmin;line-height:1;text-transform:uppercase;white-space:nowrap;text-align:center;padding:0 1vmin;clip-path:inset(0 100% 0 0)}
+.eq .bar{width:16vmin;height:.5vmin;margin-top:1.4vmin;background:var(--tc);box-shadow:0 0 1.4vmin var(--tc);transform:scaleX(0)}
+/* 5 · pie */
+#lab{left:0;right:0;top:84vmin;display:flex;align-items:center;justify-content:center;gap:2.4vmin;font-family:var(--mono);font-weight:700;font-size:2.4vmin;letter-spacing:.7vmin;white-space:nowrap}
+#lab .ln{width:12vmin;height:.25vmin;background:linear-gradient(90deg,transparent,var(--cat))}
+#lab .ln.r{background:linear-gradient(90deg,var(--cat),transparent)}
+#spon{left:0;right:0;top:89.5vmin;display:flex;align-items:center;justify-content:center;gap:4vmin}
+#spon .g{height:6.6vmin}
+#spon .sep{width:.2vmin;height:6vmin;background:rgba(255,255,255,.35)}
+#spon .ac{display:flex;align-items:center;gap:1.8vmin;font-family:var(--mono);font-weight:700;font-size:1.8vmin;letter-spacing:.5vmin;opacity:.85}
+#spon .fv{height:5.4vmin}
+#full{position:fixed;inset:0;z-index:9}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cam">
+    <canvas id="fx" class="abs"></canvas>
+    <div id="piso" class="abs"></div>
+    <div class="aro abs" id="a1" style="width:84vmin;height:12vmin;margin:-6vmin 0 0 -42vmin"></div>
+    <div class="aro abs" id="a2" style="width:62vmin;height:8.6vmin;margin:-4.3vmin 0 0 -31vmin"></div>
+    <div class="aro abs" id="a3" style="width:40vmin;height:5.4vmin;margin:-2.7vmin 0 0 -20vmin"></div>
+    <div id="copaW" class="abs"><div id="copa"><img id="copaImg" src="" alt=""><div class="glint"></div></div><div id="refl"><img id="reflImg" src="" alt=""></div></div>
+    <div id="eqL" class="eq abs"><div class="e"><div class="onda"></div><img id="escL" src="" alt=""></div><div class="n X" id="nL"></div><div class="bar"></div></div>
+    <div id="eqR" class="eq abs"><div class="e"><div class="onda"></div><img id="escR" src="" alt=""></div><div class="n X" id="nR"></div><div class="bar"></div></div>
+    <div id="tit" class="abs"><img class="sh" id="sh" src="" alt=""><img class="fin" src="assets/final-palabra.svg" alt="FINAL"></div>
+    <div id="clau" class="abs"><img src="assets/logo-clausura-hd.png" alt="Torneo Clausura Giuliano Motos"></div>
+    <div id="lab" class="abs"><div class="ln"></div><span id="labTxt"></span><div class="ln r"></div></div>
+    <div id="spon" class="abs"><img class="g" src="assets/giuliano-motos.svg" alt="Giuliano Motos"><div class="sep"></div><div class="ac">ACOMPAÑA<img class="fv" src="assets/formosa-ventas.png" alt="Formosa Ventas"></div></div>
+  </div>
+  <div id="flash" class="abs"></div>
+</div>
+<div id="full"></div>
+<script src="assets/vendor/gsap.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const SEG = (Q.get('div') || '').toLowerCase().startsWith('s');
+const EQ = {
+  strongest:   { n: 'Strongest Team', c: '#1E5BFF' },
+  sub21:       { n: 'La Sub 21',      c: '#E3262F' },
+  franjamigos: { n: 'Franjamigos',    c: '#2450C8' },
+  camorra:     { n: 'La Camorra',     c: '#12A0D7' },
+};
+const D = SEG
+  ? { cat: '#FB923C', rgb: [251, 146, 60], l: 'franjamigos', v: 'camorra', copa: 'assets/copas/trofeo_segunda_original.png', sh: 'assets/shield-segunda-hd.png', lab: 'SEGUNDA DIVISIÓN · TORNEO CLAUSURA 2026' }
+  : { cat: '#22d3ee', rgb: [34, 211, 238], l: 'strongest', v: 'sub21', copa: 'assets/copas/trofeo_primera_original.png', sh: 'assets/shield-primera-hd.png', lab: 'PRIMERA DIVISIÓN · TORNEO CLAUSURA 2026' };
+const kl = EQ[Q.get('l')] ? Q.get('l') : D.l, kv = EQ[Q.get('v')] ? Q.get('v') : D.v;
+const $ = id => document.getElementById(id), st = $('stage');
+st.style.setProperty('--cat', D.cat);
+$('copaImg').src = $('reflImg').src = D.copa; $('copa').style.setProperty('--cm', `url(${D.copa})`);
+$('sh').src = D.sh; $('labTxt').textContent = D.lab;
+$('escL').src = `assets/escudos/${kl}.png`; $('escR').src = `assets/escudos/${kv}.png`;
+$('nL').textContent = EQ[kl].n; $('nR').textContent = EQ[kv].n;
+$('eqL').style.setProperty('--tc', EQ[kl].c); $('eqR').style.setProperty('--tc', EQ[kv].c);
+$('full').addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
+
+// ---------- fondo en canvas: cintas de luz (Primera: ondas como el póster de la copa cian;
+// Segunda: zigzag como el póster naranja), estelas del arranque y polvo. Todo depende solo de t.
+const cv = $('fx'), g = cv.getContext('2d');
+const FX = { cinta: 0, estela: 0, polvo: 0, salida: 0 };   // intensidades que anima la línea de tiempo
+function size() { const r = st.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); }
+size(); addEventListener('resize', size);
+let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const POLVO = Array.from({ length: 140 }, () => ({ x: rnd(), y: rnd(), v: .012 + rnd() * .03, r: .6 + rnd() * 1.8, a: .25 + rnd() * .6, f: rnd() * 6.28 }));
+const [R, G, B] = D.rgb, col = a => `rgba(${R},${G},${B},${a})`;
+function cintaOnda(W, H, t, lado, k) {   // haz de 14 líneas que entra por un costado y pasa detrás de la copa
+  for (let i = 0; i < 14; i++) {
+    const a = k * (i % 4 === 0 ? .9 : .38) * (1 - i / 22);
+    if (a <= .01) continue;
+    g.beginPath();
+    for (let s = 0; s <= 60; s++) {
+      const u = s / 60, x = lado < 0 ? u * .62 : 1 - u * .62;
+      const y = .5 + (lado < 0 ? .08 : -.04) + .17 * Math.sin(u * 4.2 + t * .9 * lado + i * .11) * (1 - u * .4) + (i - 7) * .007 * (1.6 - u);
+      s ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H);
+    }
+    const gr = g.createLinearGradient(lado < 0 ? 0 : W, 0, W * .5, 0);
+    gr.addColorStop(0, col(0)); gr.addColorStop(.35, col(a)); gr.addColorStop(.85, `rgba(255,255,255,${a * .8})`); gr.addColorStop(1, col(0));
+    g.strokeStyle = gr;
+    if (i % 4 === 0) { g.globalAlpha = .22; g.lineWidth = 9 * W / 1080; g.stroke(); g.globalAlpha = 1; }   // halo
+    g.lineWidth = (i % 4 === 0 ? 2.6 : 1.1) * W / 1080; g.stroke();
+  }
+}
+function cintaZig(W, H, t, k) {           // zigzag de líneas finas en capas, que se desplaza despacio
+  for (let c = 0; c < 3; c++) for (let i = 0; i < 9; i++) {
+    const a = k * (i === 0 ? .85 : .28) * (1 - c * .25);
+    g.beginPath();
+    const off = (t * .025 * (c % 2 ? -1 : 1) + c * .21) % .5, amp = .16 + c * .05, base = .34 + c * .17 + i * .008;
+    for (let s = -2; s <= 6; s++) {
+      const x = (s * .25 + off) * W, y = (base + (s % 2 ? -amp : amp * .2)) * H;
+      s === -2 ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.strokeStyle = i === 0 ? `rgba(255,${200 - c * 30},120,${a})` : col(a);
+    if (i === 0) { g.globalAlpha = .25; g.lineWidth = 9 * W / 1080; g.stroke(); g.globalAlpha = 1; }
+    g.lineWidth = (i === 0 ? 2.4 : .9) * W / 1080; g.stroke();
+  }
+}
+function draw(t) {
+  const W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  if (FX.cinta > 0) { SEG ? cintaZig(W, H, t, FX.cinta) : (cintaOnda(W, H, t, -1, FX.cinta), cintaOnda(W, H, t, 1, FX.cinta)); }
+  if (FX.estela > 0 && FX.estela < 1) {       // dos estelas que cruzan desde los costados y chocan en el centro
+    const p = FX.estela;
+    [[-1, .47], [1, .53]].forEach(([s, y0]) => {
+      const hx = .5 + s * (.75 - .75 * p), tail = .7 * (1 - p * .45);
+      const gr = g.createLinearGradient((hx + s * tail) * W, 0, hx * W, 0);
+      gr.addColorStop(0, col(0)); gr.addColorStop(.7, col(.7)); gr.addColorStop(1, '#fff');
+      g.strokeStyle = gr; g.lineCap = 'round';
+      for (let j = 0; j < 5; j++) { g.globalAlpha = j ? 1 : .3; g.lineWidth = (j ? 7 - j * 1.4 : 26) * W / 1080; g.beginPath();
+        g.moveTo((hx + s * tail) * W, (y0 + j * .004 * s) * H); g.quadraticCurveTo((hx + s * tail * .5) * W, (y0 - .03 * s) * H, hx * W, .5 * H); g.stroke(); } g.globalAlpha = 1;
+      const rg = g.createRadialGradient(hx * W, .5 * H, 0, hx * W, .5 * H, .09 * W); rg.addColorStop(0, '#fff'); rg.addColorStop(.25, col(.8)); rg.addColorStop(1, col(0));
+      g.fillStyle = rg; g.fillRect((hx - .09) * W, .41 * H, .18 * W, .18 * H);
+    });
+  }
+  if (FX.polvo > 0) POLVO.forEach(q => {
+    const y = ((q.y - t * q.v) % 1 + 1) % 1, x = q.x + .01 * Math.sin(t * .7 + q.f);
+    const a = FX.polvo * q.a * (.5 + .5 * Math.sin(t * 1.6 + q.f));
+    g.fillStyle = col(a); g.beginPath(); g.arc(x * W, y * H, q.r * W / 1080, 0, 6.283); g.fill();
+  });
+  if (FX.salida > 0) { const p = FX.salida;       // salida: rayos que se abren desde el centro
+    for (let i = 0; i < 24; i++) { const an = i / 24 * 6.283 + .13, r0 = p * .2 * W, r1 = (p * 1.1 + .05) * W;
+      g.strokeStyle = col(.5 * (1 - p)); g.lineWidth = 2 * W / 1080; g.beginPath();
+      g.moveTo(W / 2 + Math.cos(an) * r0, H / 2 + Math.sin(an) * r0); g.lineTo(W / 2 + Math.cos(an) * r1, H / 2 + Math.sin(an) * r1); g.stroke(); } }
+  g.globalCompositeOperation = 'source-over';
+}
+
+// ---------- línea de tiempo (14 s) ----------
+const HOLD = Q.get('hold') === '1', RENDER = Q.get('render') === '1';
+const tl = gsap.timeline({ paused: true, repeat: HOLD || RENDER ? 0 : -1, defaults: { ease: 'power3.out' }, onUpdate: () => draw(tl.time()) });
+const ini = () => {
+  gsap.set(['#clau', '#tit', '#copaW', '#piso', '.aro', '.eq', '#lab', '#spon'], { autoAlpha: 0, clearProps: 'transform' });
+  gsap.set('#copaW', { xPercent: -50 }); gsap.set('#flash', { opacity: 0 });
+  gsap.set('.eq .n', { clipPath: 'inset(0 100% 0 0)' }); gsap.set('.eq .bar', { scaleX: 0 }); gsap.set('.eq .onda', { opacity: 0, scale: .6 });
+  Object.assign(FX, { cinta: 0, estela: 0, polvo: 0, salida: 0 }); gsap.set('#cam', { scale: 1, x: 0, y: 0 });
+};
+tl.call(ini, null, 0)
+  // 1 · estelas que chocan → destello → logo del torneo
+  .fromTo(FX, { estela: .001 }, { estela: 1, duration: .85, ease: 'sine.in' }, .05)
+  .to('#flash', { opacity: 1, duration: .08, ease: 'none' }, .88).to('#flash', { opacity: 0, duration: .7, ease: 'power2.out' }, .96)
+  .to(FX, { polvo: .6, duration: 1.2 }, .9)
+  .fromTo('#clau', { autoAlpha: 0, scale: 1.3, filter: 'blur(2vmin)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0vmin)', duration: 1 }, .9)
+  .to('#clau', { scale: 1.06, duration: 1.4, ease: 'none' }, 1.9)
+  // 2 · empuje hacia adelante: el logo pasa la cámara y entra la división con FINAL (mismo sentido, creciendo)
+  .to('#clau', { scale: 2.4, autoAlpha: 0, duration: .5, ease: 'power3.in' }, 3.1)
+  .fromTo('#tit', { autoAlpha: 0, scale: .62, y: '-50%' }, { autoAlpha: 1, scale: 1, y: '-50%', duration: .7 }, 3.42)
+  .fromTo('#tit .fin', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .6, ease: 'power2.inOut' }, 3.6)
+  .to('#tit', { scale: 1.04, duration: 1, ease: 'none' }, 4.1)
+  // 3 · FINAL sube y se acomoda arriba (elevación) mientras la copa sube sobre el piso de luz
+  .to('#tit', { top: '3vmin', y: 0, scale: .42, duration: 1.1, ease: 'power3.inOut' }, 5.1)
+  .to(FX, { cinta: 1, duration: 1.6, ease: 'power2.out' }, 5.2)
+  .fromTo('#copaW', { autoAlpha: 0, y: '30vmin', scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.3, ease: 'power4.out' }, 5.35)
+  .fromTo('#piso', { autoAlpha: 0, scaleX: .3 }, { autoAlpha: 1, scaleX: 1, duration: 1.2 }, 5.5)
+  .fromTo('.aro', { autoAlpha: 0, scale: .4 }, { autoAlpha: .8, scale: 1, duration: 1.1, stagger: .12 }, 5.6)
+  .fromTo('#copa', { '--gx': '150%' }, { '--gx': '-50%', duration: 1.1, ease: 'power2.inOut' }, 6.5)
+  // 4 · cara a cara: los escudos entran de los costados y golpean al mismo tiempo
+  .fromTo('#eqL', { autoAlpha: 1, x: '-60vmin' }, { x: 0, duration: .5, ease: 'power4.out' }, 7.6)
+  .fromTo('#eqR', { autoAlpha: 1, x: '60vmin' }, { x: 0, duration: .5, ease: 'power4.out' }, 7.6)
+  .fromTo('#cam', { x: 0 }, { keyframes: { x: ['-.8vmin', '.6vmin', '-.3vmin', 0] }, duration: .32, ease: 'none' }, 7.98)
+  .to('#flash', { opacity: .45, duration: .06, ease: 'none' }, 7.98).to('#flash', { opacity: 0, duration: .5 }, 8.04)
+  .fromTo('.eq .onda', { opacity: .9, scale: .7 }, { opacity: 0, scale: 1.5, duration: .9, ease: 'power2.out' }, 7.98)
+  // pausa breve y después los nombres
+  .to('.eq .n', { clipPath: 'inset(0 0% 0 0)', duration: .55, ease: 'power2.inOut', stagger: .08 }, 8.55)
+  .to('.eq .bar', { scaleX: 1, duration: .5, stagger: .08 }, 8.7)
+  // 5 · placa final: pie con la división y los sponsors; la cámara avanza despacio
+  .fromTo('#lab', { autoAlpha: 0, y: '2vmin' }, { autoAlpha: 1, y: 0, duration: .6 }, 9.1)
+  .fromTo('#spon', { autoAlpha: 0, y: '2vmin' }, { autoAlpha: 1, y: 0, duration: .6 }, 9.3)
+  .to('#cam', { scale: 1.035, duration: 3.5, ease: 'sine.inOut' }, 9.2)
+  .fromTo('#copa', { '--gx': '150%' }, { '--gx': '-50%', duration: 1.2, ease: 'power2.inOut', immediateRender: false }, 10.6);
+if (!HOLD) {
+  // 6 · salida hacia adelante (empuje) y negro para volver a empezar
+  tl.to('#cam', { scale: 1.5, autoAlpha: 0, duration: .65, ease: 'power3.in' }, 12.9)
+    .to(FX, { salida: 1, duration: .8, ease: 'power2.in' }, 12.9)
+    .to(FX, { cinta: 0, polvo: 0, duration: .6 }, 12.9)
+    .set('#cam', { autoAlpha: 1, scale: 1 }, 13.9)
+    .set({}, {}, 14);
+}
+window.__tl = tl; window.__draw = draw;
+const go = () => { if (!RENDER) tl.play(0); else { tl.progress(0).pause(); draw(0); } };
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode ? i.decode().catch(() => {}) : 0)]).then(go);
+</script>
+</body>
+</html>
