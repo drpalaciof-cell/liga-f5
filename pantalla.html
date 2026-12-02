@@ -11,7 +11,7 @@
   Pantalla LED de la cancha (pedido del usuario, 2026-12-02): marcador EN VIVO, negro con
   detalles dorados para las finales, conectado a la planilla (goles, reloj, pausas, fase).
   Se abre en la compu que maneja la pantalla, a pantalla completa (tocar/clic en cualquier lado).
-  Elige solo el partido que se está jugando; ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
+  Elige solo el partido que se está jugando (el que terminó queda hasta que arranca el siguiente); ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
   (con los escudos reales; &div=segunda para Franjamigos-La Camorra; ?demo=gol dispara un gol del local y ?demo=gol2 del visitante, ?demo=campeon la pantalla de campeón).
   Logo: el del Torneo Clausura (arriba y de fondo; la palabra LIGA queda para los videos). Cuando
   arranca el cronómetro el fondo queda quieto hasta que termina el partido. Cada gol (detectado por el cambio de goles) muestra
@@ -244,7 +244,7 @@ const DEMO = Q.get('demo');
   })(t0);
 })();
 const FASE_LABEL = { octavos: 'OCTAVOS', cuartos: 'CUARTOS DE FINAL', semis: 'SEMIFINAL', final: 'FINAL' };
-let partidos = [], equipos = {}, actual = null, prevGoles = {}, prevGoleadores = {}, overlay = null, iniciado = false;
+let campeonVisto = {}, partidos = [], equipos = {}, actual = null, prevGoles = {}, prevGoleadores = {}, overlay = null, iniciado = false;
 
 // pantalla completa + que no se apague
 $('full').addEventListener('click', () => { document.documentElement.requestFullscreen?.().catch(() => {}); });
@@ -297,7 +297,8 @@ function elegir() {
   const vivos = partidos.filter(p => ['primer_tiempo', 'entretiempo', 'segundo_tiempo'].includes(faseCrono(p)));
   if (vivos.length) return vivos.sort((a, b) => new Date(b.horaArranque) - new Date(a.horaArranque))[0];
   const ahora = Date.now();
-  const recien = partidos.filter(p => p.horaFin && ahora - new Date(p.horaFin) < 25 * 60000);
+  // el marcador del partido que terminó queda en pantalla hasta que arranque el siguiente (máx. 4 h)
+  const recien = partidos.filter(p => p.horaFin && ahora - new Date(p.horaFin) < 4 * 3600000);
   if (recien.length) return recien.sort((a, b) => new Date(b.horaFin) - new Date(a.horaFin))[0];
   const pend = partidos.filter(p => !p.jugado && !p.horaArranque);
   if (!pend.length) return null;
@@ -340,7 +341,8 @@ function render() {
     let w = null;
     if (gl !== gv) w = gl > gv ? 'L' : 'V';
     else if (p.penalesLocal != null && p.penalesVisitante != null && p.penalesLocal !== p.penalesVisitante) w = p.penalesLocal > p.penalesVisitante ? 'L' : 'V';
-    if (w) mostrarCampeon(p, w);
+    // CAMPEÓN se muestra 20 s al terminar la final y vuelve al marcador (que no desaparece)
+    if (w && !campeonVisto[p.id]) { campeonVisto[p.id] = true; mostrarCampeon(p, w); setTimeout(ocultarCampeon, 20000); }
   } else ocultarCampeon();
   tick();
 }
