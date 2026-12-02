@@ -68,6 +68,8 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .sb-cat img{width:10.5vmin;height:10.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin var(--cat))}
 .sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:23vmin;padding:0 1.8vmin}
 .sbBox{position:relative}
+.sbBox .sb{position:relative;z-index:1}
+.sbBox .sb-add{z-index:0}
 /* minutos adicionados: pestaña roja que asoma debajo del reloj (+1, +2...) */
 .sb-add{position:absolute;left:24vmin;width:23vmin;top:calc(100% - 1vmin);height:7vmin;padding-top:1vmin;border-radius:0 0 1.2vmin 1.2vmin;background:#E3262F;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:5.4vmin;line-height:1;
   display:flex;align-items:center;justify-content:center;gap:1vmin;transform:translateY(-100%);transition:transform .5s cubic-bezier(.2,.9,.3,1);box-shadow:0 1vmin 2.4vmin rgba(0,0,0,.6)}
@@ -185,14 +187,35 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #tj .tn span{color:var(--tjc);margin-right:1.4vmin}
 #tj .tl{font-family:var(--mono);font-weight:700;font-size:2.4vmin;letter-spacing:.4vmin;white-space:nowrap;color:var(--tjc);margin-top:.8vmin}
 #tj .barra{position:absolute;left:0;right:0;bottom:0;height:.6vmin;background:var(--tjc);transform-origin:left}
-#tj.roja .tl,#tj.roja .tn span{color:#ff3b3b;text-shadow:0 0 .35vmin #fff,0 0 .9vmin rgba(255,255,255,.9),0 0 1.8vmin rgba(255,255,255,.5)}
+#tj.roja .tl,#tj.roja .tn span{color:#ff3b3b}
 #tj.on .barra{animation:barraT 4.2s linear both}
 @keyframes barraT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* ENTRETIEMPO: escudo de la liga animado (color de la categoría) y 7 minutos descontando */
+#ovET{background:radial-gradient(70vmin 60vmin at 50% 42%,color-mix(in srgb,var(--cat) 30%,transparent),rgba(0,0,0,.95) 75%)}
+#ovET .mt{font-family:var(--mono);font-weight:700;font-size:3vmin;letter-spacing:1.4vmin;color:#fff;opacity:.9}
+#ovET .anillo{position:relative;width:54vmin;height:54vmin;margin:2.6vmin 0 1.6vmin;perspective:200vmin}
+#ovET svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#ovET circle{fill:none;stroke-width:2}
+#ovET .fondo{stroke:rgba(255,255,255,.1)}
+#ovET .prog{stroke:var(--cat);stroke-linecap:round;filter:drop-shadow(0 0 .8vmin var(--cat));transition:stroke-dashoffset .4s linear}
+#ovET .esc{position:absolute;inset:7vmin;display:flex;align-items:center;justify-content:center;animation:etEsc 12s ease-in-out infinite;filter:drop-shadow(0 0 2.4vmin color-mix(in srgb,var(--cat) 70%,transparent))}
+#ovET .esc img{width:100%;height:100%;object-fit:contain}
+@keyframes etEsc{0%{transform:none}10%{transform:rotateY(360deg) scale(1.06)}12%,33%{transform:rotateY(360deg)}37%{transform:rotateY(360deg) scale(1.1)}41%{transform:rotateY(360deg)}45%{transform:rotateY(360deg) scale(1.06)}49%,66%{transform:rotateY(360deg)}70%{transform:rotateY(360deg) rotate(-12deg) scale(1.05)}76%{transform:rotateY(360deg) rotate(5deg)}80%,100%{transform:rotateY(360deg)}}
+#ovET .onda{position:absolute;inset:4vmin;border-radius:50%;border:.6vmin solid var(--cat);opacity:0;animation:etOnda 12s ease-out infinite}
+@keyframes etOnda{0%,66%{opacity:0;transform:scale(1)}68%{opacity:.9;transform:scale(1)}82%{opacity:0;transform:scale(1.45)}100%{opacity:0}}
+#ovET .cuenta{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:15vmin;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 4vmin var(--cat)}
+#ovET .cuenta.cero{color:#ff3b3b;text-shadow:0 0 4vmin #ff3b3b;animation:ultimos .5s ease-in-out infinite alternate}
+#ovET .mini{display:flex;align-items:center;gap:3vmin;margin-top:2vmin}
+#ovET .mini .e{width:9vmin;height:9vmin;display:flex;align-items:center;justify-content:center}
+#ovET .mini .e img{max-width:100%;max-height:100%;object-fit:contain}
+#ovET .mini .e b{font-size:3.6vmin;color:#fff}
+#ovET .mini .g{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:8vmin;color:#fff;min-width:5vmin;text-align:center}
+#ovET .mini .s{width:.5vmin;height:6vmin;background:var(--cat);border-radius:.3vmin}
 /* MINUTO TÉCNICO: pantalla completa con el escudo y la cuenta regresiva */
 #ovMin{background:radial-gradient(70vmin 60vmin at 50% 45%,color-mix(in srgb,var(--mc) 35%,transparent),rgba(0,0,0,.94) 75%)}
 #ovMin .mt{font-family:var(--mono);font-weight:700;font-size:3vmin;letter-spacing:1.2vmin;color:#fff;opacity:.9}
 #ovMin .anillo{position:relative;width:56vmin;height:56vmin;margin:3vmin 0 2vmin}
-#ovMin svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ovMin svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 #ovMin circle{fill:none;stroke-width:2.2}
 #ovMin .fondo{stroke:rgba(255,255,255,.12)}
 #ovMin .prog{stroke:var(--mc);stroke-linecap:round;filter:drop-shadow(0 0 .8vmin var(--mc));transition:stroke-dashoffset .25s linear}
@@ -250,6 +273,11 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
     <div class="pie"><div class="ln"></div><img class="sh" id="idleShield" src="assets/shield-primera.png" alt=""><img class="finw" src="assets/final-palabra.svg" alt="FINAL"><div class="ln r"></div></div>
   </div>
   <canvas id="barrido" class="abs"></canvas>
+  <div id="ovET" class="abs ov"><div class="mt">ENTRETIEMPO</div>
+    <div class="anillo"><svg viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="47"/><circle class="prog" id="etProg" cx="50" cy="50" r="47" stroke-dasharray="295.3" stroke-dashoffset="0"/></svg>
+      <div class="onda"></div><div class="esc"><img src="assets/liga-escudo-vector.svg" alt="Liga F5"></div></div>
+    <div class="cuenta" id="etCuenta">07:00</div>
+    <div class="mini"><div class="e" id="etL"></div><div class="g" id="etGL">0</div><div class="s"></div><div class="g" id="etGV">0</div><div class="e" id="etV"></div></div></div>
   <div id="ovMin" class="abs ov"><div class="mt">MINUTO TÉCNICO</div>
     <div class="anillo"><svg viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="47"/><circle class="prog" id="minProg" cx="50" cy="50" r="47" stroke-dasharray="295.3" stroke-dashoffset="0"/></svg><div class="mesc" id="minEsc"></div></div>
     <div class="cuenta" id="minCuenta">60</div><div class="mn" id="minN"></div></div>
@@ -400,14 +428,8 @@ function render() {
   $('vivo').style.visibility = (jugando && fase !== 'cerrado') ? 'visible' : 'hidden';
   detectarGol(p, gl, gv);
   detectarEventos(p);
-  // Campeón: final cerrada con ganador (por goles o por penales)
-  if (p.fase === 'final' && fase === 'cerrado') {
-    let w = null;
-    if (gl !== gv) w = gl > gv ? 'L' : 'V';
-    else if (p.penalesLocal != null && p.penalesVisitante != null && p.penalesLocal !== p.penalesVisitante) w = p.penalesLocal > p.penalesVisitante ? 'L' : 'V';
-    // CAMPEÓN se muestra 20 s al terminar la final y vuelve al marcador (que no desaparece)
-    if (w && !campeonVisto[p.id]) { campeonVisto[p.id] = true; mostrarCampeon(p, w); setTimeout(ocultarCampeon, 20000); }
-  } else ocultarCampeon();
+  // CAMPEÓN va aparte (campeon.html), no dentro del marcador (pedido del usuario, 2026-12-02)
+  syncET(p, fase, gl, gv);
   tick();
 }
 // Barrida de polvo de oro: una pared densa de partículas doradas que cruza la pantalla de
@@ -510,13 +532,15 @@ function animarGol(lado, eqId, nombreEq, autor) {
 }
 // TARJETAS y MINUTO: salen de p.eventos (lo que carga el planillero: {tipo:'tarjeta', subtipo, equipoId,
 // nombre, numero, id} y {tipo:'minuto', equipoId, nombre, id}; id = hora en ms en que se cargó).
+const DUR_MIN = (DEMO && Number(Q.get('dur'))) || 60;          // el minuto técnico dura 60 s (en demo se puede acortar)
+const DUR_ET = ((DEMO && Number(Q.get('etdur'))) || 7 * 60) * 1000; // entretiempo: 7 minutos
 const eventosVistos = {}, colaTj = [];
 let tjOcupado = false, minActivo = null;
 function detectarEventos(p) {
   const evs = p.eventos || [], vistos = eventosVistos[p.id];
   if (!vistos) {   // primera vez: no se anima lo viejo; un minuto en curso sí se retoma
     eventosVistos[p.id] = new Set(evs.map(e => e.id));
-    const m = evs.filter(e => e.tipo === 'minuto' && Date.now() - e.id < 60000).pop(); if (m) mostrarMinuto(p, m);
+    const m = evs.filter(e => e.tipo === 'minuto' && Date.now() - e.id < DUR_MIN * 1000).pop(); if (m) mostrarMinuto(p, m);
     return;
   }
   evs.forEach(e => { if (vistos.has(e.id)) return; vistos.add(e.id);
@@ -544,17 +568,39 @@ function mostrarMinuto(p, e) {
   $('ovMin').style.setProperty('--mc', c1);
   $('minEsc').innerHTML = escudoHtml(e.equipoId, nom); $('minN').textContent = nom || '';
   $('ovMin').classList.remove('fin');
-  minActivo = { fin: e.id + 60000, sono: false }; syncCards();
+  minActivo = { fin: e.id + DUR_MIN * 1000, sono: false }; syncCards();
   overlay = 'ovMin'; $('ovMin').classList.add('on'); syncOv();
 }
 setInterval(() => {
   if (!minActivo) return;
   const rest = minActivo.fin - Date.now(), seg = Math.max(0, Math.ceil(rest / 1000));
   $('minCuenta').textContent = seg; $('minCuenta').classList.toggle('ult', seg <= 10 && seg > 0);
-  $('minProg').style.strokeDashoffset = 295.3 * (1 - Math.max(0, rest) / 60000);
+  $('minProg').style.strokeDashoffset = 295.3 * (1 - Math.max(0, rest) / (DUR_MIN * 1000));
   if (rest <= 0 && !minActivo.sono) { minActivo.sono = true; chicharra(); $('minCuenta').textContent = '0'; $('ovMin').classList.add('fin'); }
   if (rest <= -3000) { minActivo = null; syncCards(); $('ovMin').classList.remove('on', 'fin'); if (overlay === 'ovMin') overlay = null; syncOv(); }
 }, 200);
+// ENTRETIEMPO: se muestra mientras dure (fase 'entretiempo'), cuenta 7' desde que terminó el 1er tiempo
+let etActivo = null;
+function syncET(p, fase, gl, gv) {
+  if (fase === 'entretiempo' && p.horaFin1T) {
+    $('etL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre); $('etV').innerHTML = escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre);
+    if (!etActivo || etActivo.id !== p.id) {
+      etActivo = { id: p.id, fin: new Date(p.horaFin1T).getTime() + DUR_ET, sono: false };
+      if (DEMO) etActivo.fin = Date.now() + DUR_ET;
+    }
+    $('etGL').textContent = gl; $('etGV').textContent = gv;
+    $('ovET').classList.add('on');
+  } else if (etActivo) { etActivo = null; $('ovET').classList.remove('on'); }
+  syncOv();
+}
+setInterval(() => {
+  if (!etActivo) return;
+  const rest = etActivo.fin - Date.now(), seg = Math.max(0, Math.ceil(rest / 1000));
+  $('etCuenta').textContent = String(Math.floor(seg / 60)).padStart(2, '0') + ':' + String(seg % 60).padStart(2, '0');
+  $('etCuenta').classList.toggle('cero', seg === 0);
+  $('etProg').style.strokeDashoffset = 295.3 * (1 - Math.max(0, rest) / DUR_ET);
+  if (rest <= 0 && !etActivo.sono) { etActivo.sono = true; chicharra(); }
+}, 250);
 function mostrar(id, ms) {
   if (overlay && overlay !== id && id !== 'ovGol') return; // un gol pisa a cualquier otra animación
   if (overlay === 'ovMin') return;                           // salvo el minuto técnico, que es con el juego parado
@@ -563,7 +609,7 @@ function mostrar(id, ms) {
   clearTimeout(mostrar._t); mostrar._t = setTimeout(() => { $(id).classList.remove('on'); overlay = null; syncOv(); }, ms);
 }
 function syncCards() { $('stage').classList.toggle('sinCards', tjOcupado || !!minActivo); }
-function syncOv() { $('stage').classList.toggle('ovon', !!overlay || $('ovCamp').classList.contains('on')); }
+function syncOv() { $('stage').classList.toggle('ovon', !!overlay || !!(typeof etActivo !== 'undefined' && etActivo) || $('ovCamp').classList.contains('on')); }
 function mostrarCampeon(p, w) {
   const eqId = w === 'L' ? p.equipoLocalId : p.equipoVisitanteId;
   const nom = w === 'L' ? p.equipoLocalNombre : p.equipoVisitanteNombre;
