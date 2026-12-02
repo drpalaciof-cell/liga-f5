@@ -347,12 +347,11 @@ function render() {
   const fase = faseCrono(p);
   const jugando = p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo', 'cerrado'].includes(fase);
   // Pantalla sin partido en juego: LIGA grande + próximo partido
-  // del póster de la copa al marcador: barrida de polvo de oro que tapa todo y deja ver el marcador
-  if (jugando && $('ovIdle').classList.contains('on') && render._idleVisto) { barrido(); setTimeout(() => { $('ovIdle').classList.remove('on'); $('main').style.opacity = 1; }, 650); }
-  else $('ovIdle').classList.toggle('on', !jugando);
-  if (!jugando) render._idleVisto = true;
+  // Sin pantalla previa (pedido del usuario, 2026-12-02): siempre el marcador; antes del pitazo
+  // muestra el próximo partido en 0 - 0 con el reloj en 00:00.
+  $('ovIdle').classList.remove('on');
   $('stage').classList.toggle('jugando', !!p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo'].includes(fase));
-  if (!jugando) $('main').style.opacity = 0; else if (!$('ovIdle').classList.contains('on')) $('main').style.opacity = 1;
+  $('main').style.opacity = p ? 1 : 0;
   if (!p) return;
   const seg = p.division === 'Segunda';
   const etapa = p.fase ? (FASE_LABEL[p.fase] || p.fase.toUpperCase()) : `FECHA ${p.numeroFecha || ''}`;
@@ -361,15 +360,14 @@ function render() {
   $('ovIdle').classList.toggle('seg', seg);
   $('idleCopa').src = seg ? 'assets/copa-segunda-neon.webp' : 'assets/copa-primera-neon.webp';
   $('idleShield').src = shield;
-  if (!jugando) return;
   $('escL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre);
   $('escV').innerHTML = escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre);
   $('nomL').textContent = p.equipoLocalNombre || ''; $('nomV').textContent = p.equipoVisitanteNombre || '';
   const gl = p.golesLocal ?? 0, gv = p.golesVisitante ?? 0;
   setGol('gL', gl); setGol('gV', gv);
   $('pen').textContent = (p.penalesLocal != null && p.penalesVisitante != null) ? `PENALES ${p.penalesLocal} - ${p.penalesVisitante}` : '';
-  $('vivoTxt').textContent = fase === 'cerrado' ? 'FINAL DEL PARTIDO' : fase === 'entretiempo' ? 'ENTRETIEMPO' : fase === 'segundo_tiempo' ? 'EN VIVO · 2º TIEMPO' : 'EN VIVO · 1º TIEMPO';
-  $('vivo').querySelector('i').style.display = fase === 'cerrado' ? 'none' : '';
+  $('vivoTxt').textContent = !jugando ? `A PUNTO DE COMENZAR${p.horario ? ' · ' + p.horario + ' HS' : ''}` : fase === 'cerrado' ? 'FINAL DEL PARTIDO' : fase === 'entretiempo' ? 'ENTRETIEMPO' : fase === 'segundo_tiempo' ? 'EN VIVO · 2º TIEMPO' : 'EN VIVO · 1º TIEMPO';
+  $('vivo').querySelector('i').style.display = (fase === 'cerrado' || !jugando) ? 'none' : '';
   detectarGol(p, gl, gv);
   // Campeón: final cerrada con ganador (por goles o por penales)
   if (p.fase === 'final' && fase === 'cerrado') {
