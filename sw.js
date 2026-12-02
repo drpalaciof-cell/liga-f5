@@ -626,7 +626,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.endsWith('/pantalla.html') || url.pathname.endsWith('/fondo-pantalla.jpg')) return;
+  if (url.pathname.endsWith('/pantalla.html')) return;
   if (url.hostname.includes('firestore.googleapis.com') ||
       url.hostname.includes('firebase.googleapis.com') ||
       url.hostname.includes('identitytoolkit.googleapis.com')) return;

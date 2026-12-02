@@ -27,10 +27,10 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
 /* fondo: el negro de los carteles, con las tarjetas de marca de agua subiendo despacio */
 /* Fondo negro "en video" (pedido del usuario, 2026-12-02): todo se mueve despacio y sin parar,
-   sin llamar la atención — el panal que se desplaza y respira, humo gris que deriva y un brillo
+   sin llamar la atención — una textura de grano finita que se desplaza, humo gris que deriva y un brillo
    muy tenue que cruza cada tanto. Solo CSS, liviano para la compu de la pantalla. */
 #bg{inset:0;background:#000;overflow:hidden}
-#bg .hex{position:absolute;inset:-15%;background:url(assets/fondo-pantalla.jpg) center/cover no-repeat;opacity:.55;animation:kb 46s ease-in-out infinite alternate}
+#bg .hex{position:absolute;inset:-15%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/300px 300px;opacity:.06;animation:kb 46s ease-in-out infinite alternate}
 @keyframes kb{0%{transform:scale(1) translate(0,0) rotate(0deg)}50%{transform:scale(1.08) translate(-2.5%,1.5%) rotate(.6deg)}100%{transform:scale(1.04) translate(2%,-2%) rotate(-.4deg)}}
 #bg .humo{position:absolute;width:90vmin;height:90vmin;border-radius:50%;filter:blur(6vmin);mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(70,70,74,.55),rgba(40,40,44,.25) 55%,transparent)}
 #bg .h1{left:-30vmin;top:-20vmin;animation:deriva1 38s ease-in-out infinite alternate}
