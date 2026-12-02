@@ -113,17 +113,29 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #ovCamp .clau{position:absolute;top:3vmin;height:16vmin}
 .conf{position:absolute;top:-4vmin;width:1vmin;height:2vmin;background:linear-gradient(180deg,#F3D27A,#D4AF37);animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vmin) rotate(720deg)}}
-#ovIdle .clau{height:62vmin;animation:resp2 6s ease-in-out infinite}
-@keyframes resp2{50%{transform:scale(1.04)}}
-#ovIdle .fin{height:9vmin;margin-top:4vmin}
-#ovIdle .prox{margin-top:4vmin;display:flex;align-items:center;gap:2vmin;font-size:4.4vmin;letter-spacing:.3vmin}
-#ovIdle .prox img{height:6vmin}
-#ovIdle .vs{margin-top:3vmin;display:flex;align-items:center;gap:6vmin}
-#ovIdle .vs .esc{width:20vmin;height:20vmin;display:flex;align-items:center;justify-content:center}
-#ovIdle .vs .esc img{max-width:100%;max-height:100%;object-fit:contain}
-#ovIdle .vs .esc b{font-size:7vmin}
-#ovIdle .vs .v{font-size:8vmin;color:var(--gold)}
-#ovIdle .hora{margin-top:3vmin;font-size:7vmin}
+/* Antes del partido (estilo póster de final con la copa): 2026 calado detrás, la copa de la
+   categoría sobre anillos de luz, estelas de luz del color de la categoría, Clausura y FINAL */
+#ovIdle{--dc:#22d3ee}
+#ovIdle.seg{--dc:#FB923C}
+#ovIdle .anio{position:absolute;left:0;right:0;top:15vmin;text-align:center;font-size:47vmin;line-height:.8;color:transparent;-webkit-text-stroke:.3vmin var(--dc);opacity:.32;letter-spacing:2vmin;padding-right:2vmin}
+#ovIdle .anio span{display:block}
+#ovIdle .sw{position:absolute;inset:0;width:100%;height:100%}
+#ovIdle .sw path{fill:none;stroke-linecap:round;stroke-dasharray:28 120;animation:flujo 5s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-148}}
+#ovIdle .anillos{position:absolute;left:50%;top:82vmin;width:0;height:0}
+#ovIdle .anillos i{position:absolute;border-radius:50%;border:.35vmin solid var(--dc);box-shadow:0 0 1.6vmin var(--dc),inset 0 0 1.2vmin var(--dc);opacity:.75;animation:anillo 4s ease-in-out infinite}
+@keyframes anillo{50%{transform:scale(1.04);opacity:1}}
+#ovIdle .piso{position:absolute;left:50%;top:82vmin;width:90vmin;height:16vmin;margin:-8vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--dc) 45%,transparent),transparent)}
+#ovIdle .copa{position:absolute;left:50%;bottom:16.5vmin;height:60vmin;transform:translateX(-50%);mix-blend-mode:lighten;filter:drop-shadow(0 0 3vmin color-mix(in srgb,var(--dc) 50%,transparent));animation:flota 6s ease-in-out infinite}
+@keyframes flota{50%{transform:translateX(-50%) translateY(-1vmin)}}
+#ovIdle .clau{position:absolute;top:2.5vmin;left:50%;height:17vmin;transform:translateX(-50%)}
+#ovIdle .pie{position:absolute;left:0;right:0;bottom:4vmin;display:flex;align-items:center;justify-content:center;gap:3vmin}
+#ovIdle .pie .finw{height:7.5vmin}
+#ovIdle .pie .sh{height:9vmin;filter:drop-shadow(0 0 1.4vmin var(--dc))}
+#ovIdle .pie .ln{width:16vmin;height:.3vmin;background:linear-gradient(90deg,transparent,var(--dc))}
+#ovIdle .pie .ln.r{background:linear-gradient(90deg,var(--dc),transparent)}
+/* barrida de polvo de oro al pasar al marcador */
+#barrido{inset:0;width:100%;height:100%;pointer-events:none}
 #full{position:fixed;inset:0;z-index:9}
 #stage.ovon #main{opacity:0!important}
 </style>
@@ -155,9 +167,21 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
   </div>
 
   <div id="ovIdle" class="abs ov">
+    <div class="anio X"><span>20</span><span>26</span></div>
+    <svg class="sw" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--dc);stop-opacity:0"/><stop offset=".5" style="stop-color:var(--dc)"/><stop offset="1" style="stop-color:#fff"/></linearGradient></defs>
+      <path d="M-5,70 C25,40 40,95 52,40 S80,20 105,35" stroke="url(#swg)" stroke-width=".35"/>
+      <path d="M-5,55 C20,80 45,30 50,62 S85,85 105,55" stroke="url(#swg)" stroke-width=".25" style="animation-duration:6.5s"/>
+      <path d="M105,72 C75,45 60,90 48,45 S20,18 -5,32" stroke="url(#swg)" stroke-width=".3" style="animation-duration:5.6s"/>
+      <path d="M105,50 C80,75 55,35 50,66 S15,82 -5,58" stroke="url(#swg)" stroke-width=".2" style="animation-duration:7.2s"/>
+    </svg>
+    <div class="piso"></div>
+    <div class="anillos"><i style="width:84vmin;height:13vmin;margin:-6.5vmin 0 0 -42vmin"></i><i style="width:68vmin;height:10vmin;margin:-5vmin 0 0 -34vmin;animation-delay:.6s"></i><i style="width:52vmin;height:7.6vmin;margin:-3.8vmin 0 0 -26vmin;animation-delay:1.2s"></i><i style="width:36vmin;height:5.2vmin;margin:-2.6vmin 0 0 -18vmin;animation-delay:1.8s"></i></div>
+    <img class="copa" id="idleCopa" src="assets/copa-primera-neon.webp" alt="">
     <img class="clau" src="assets/logo-clausura.png" alt="Torneo Clausura Giuliano Motos">
-    <img class="fin" src="assets/finales-palabra.svg" alt="FINALES">
+    <div class="pie"><div class="ln"></div><img class="sh" id="idleShield" src="assets/shield-primera.png" alt=""><img class="finw" src="assets/final-palabra.svg" alt="FINAL"><div class="ln r"></div></div>
   </div>
+  <canvas id="barrido" class="abs"></canvas>
   <div id="ovGol" class="abs ov"><div class="wipe"><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i></div>
     <div class="big X" id="golTxt"></div><div class="gline"></div>
     <div class="who"><div class="esc" id="golEsc"></div><div><div class="n" id="golN"></div><div class="e" id="golE"></div></div></div>
@@ -180,45 +204,58 @@ const DEMO = Q.get('demo');
 (function () {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  // Polvo de oro en todo el fondo: miles de partículas que titilan y flotan, nubes de brillo dorado, y cada tanto una ráfaga de polvo que cruza la pantalla.
+  // Polvo de oro tipo ARENA (pedido del usuario, 2026-12-02, estética Copa Libertadores): una
+  // textura de granos finísimos agrupados en nubes, casi apagada; cada tanto pasa una luz que la
+  // ilumina (se ve el grano dorado) y se vuelve a apagar. No titila ni brilla todo el tiempo.
   const cv = document.getElementById('oro'), g = cv.getContext('2d');
-  let W = 0, H = 0;
-  const TONOS = [[255, 236, 170], [243, 210, 122], [212, 175, 55], [184, 137, 43], [255, 250, 225]];
-  const polvo = [], rafagas = [];
-  const nuevo = (enBanda) => { const x = Math.random();
-    return { x, y: rnd(0, 1), vx: (x - .5) * rnd(.00004, .00018), vy: -rnd(.00002, .00012),
-      s: rnd(.6, enBanda ? 2.8 : 2), c: TONOS[Math.floor(rnd(0, TONOS.length))], f: rnd(0, 6.28), fv: rnd(.03, .12), a: enBanda ? rnd(.5, 1) : rnd(.25, .7), banda: enBanda }; };
-  for (let i = 0; i < 3400; i++) { const q = nuevo(false); q.vx = rnd(-.00012, .00012); q.s = rnd(.6, 2.5); q.a = rnd(.25, .9); polvo.push(q); }
-  // nubes de brillo dorado, grandes y tenues, que se mueven despacio por todo el fondo
-  const nubes = Array.from({ length: 5 }, () => ({ x: rnd(0, 1), y: rnd(0, 1), r: rnd(.3, .55), vx: rnd(-.00012, .00012), vy: rnd(-.0001, .0001), a: rnd(.08, .16) }));
-  function rafaga() { const y0 = rnd(.15, .9), dir = Math.random() < .5 ? 1 : -1, ang = rnd(-.25, .25);
-    for (let i = 0; i < 520; i++) { const t = Math.random();
-      rafagas.push({ x: dir > 0 ? -.25 * t - .02 : 1.02 + .25 * t, y: y0 + gauss() * .03 + t * ang * .1, vx: dir * rnd(.006, .011), vy: ang * .002 + rnd(-.0004, .0004),
-        s: rnd(.5, 2.2), c: TONOS[Math.floor(rnd(0, TONOS.length))], a: rnd(.4, 1), l: 1, d: rnd(.004, .009) }); }
-    setTimeout(rafaga, rnd(3500, 7500)); }
-  setTimeout(rafaga, 1500);
+  let W = 0, H = 0, tex = null, tmp = null;
+  const TONOS = [[255, 226, 150], [236, 196, 105], [212, 175, 55], [176, 130, 40], [140, 100, 30], [255, 244, 210]];
+  function textura() {
+    const c = document.createElement('canvas'); c.width = Math.round(W * 1.15); c.height = Math.round(H * 1.15); const t = c.getContext('2d');
+    const nubes = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), sx: rnd(.08, .22), sy: rnd(.03, .09), w: rnd(.4, 1) }));
+    nubes.push({ x: .5, y: .62, sx: .42, sy: .05, w: 2.2 });            // banda ancha a la altura del marcador
+    const tot = nubes.reduce((a, n) => a + n.w, 0);
+    for (let i = 0; i < 170000; i++) {
+      let x, y;
+      if (Math.random() < .25) { x = Math.random(); y = Math.random(); }
+      else { let r = Math.random() * tot, n = nubes[0]; for (const q of nubes) { r -= q.w; if (r <= 0) { n = q; break; } }
+        x = n.x + gauss() * n.sx * 1.6; y = n.y + gauss() * n.sy * 1.6; }
+      const col = TONOS[(Math.random() * TONOS.length) | 0], s = Math.random() < .9 ? 1 : 2;
+      t.fillStyle = `rgba(${col},${rnd(.25, .95)})`; t.fillRect(x * c.width, y * c.height, s, s);
+    }
+    for (let i = 0; i < 70; i++) {                                          // granos fuera de foco (bokeh)
+      const x = Math.random() * c.width, y = Math.random() * c.height, r = rnd(2, 9) * W / 1080, col = TONOS[(Math.random() * 4) | 0];
+      const gr = t.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${rnd(.25, .6)})`); gr.addColorStop(1, `rgba(${col},0)`);
+      t.fillStyle = gr; t.beginPath(); t.arc(x, y, r, 0, 6.28); t.fill();
+    }
+    return c;
+  }
+  let luz = null, proxLuz = 1200;
   let tp = performance.now();
   (function frame(now) {
-    const dt = Math.min(3, (now - tp) / 16.7); tp = now;
-    const rc = cv.getBoundingClientRect(); if (cv.width !== Math.round(rc.width)) { W = cv.width = Math.round(rc.width); H = cv.height = Math.round(rc.height); }
+    const ms = now - tp; tp = now;
+    const rc = cv.getBoundingClientRect();
+    if (cv.width !== Math.round(rc.width) || !tex) { W = cv.width = Math.round(rc.width); H = cv.height = Math.round(rc.height); tex = textura(); tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; }
     g.clearRect(0, 0, W, H);
-    // resplandor del piso
-    nubes.forEach(n => { n.x += n.vx * dt; n.y += n.vy * dt; if (n.x < -.2 || n.x > 1.2) n.vx *= -1; if (n.y < -.2 || n.y > 1.2) n.vy *= -1;
-      const gr = g.createRadialGradient(n.x * W, n.y * H, 0, n.x * W, n.y * H, n.r * W);
-      gr.addColorStop(0, `rgba(212,175,55,${n.a})`); gr.addColorStop(1, 'rgba(212,175,55,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
-    g.globalCompositeOperation = 'lighter';
-    polvo.forEach((p, i) => {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.f += p.fv * dt;
-      if (p.x < -.02) p.x = 1.02; else if (p.x > 1.02) p.x = -.02; if (p.y < -.02) p.y = 1.02;
-      const tw = .55 + .45 * Math.sin(p.f), al = p.a * tw;
-      g.fillStyle = `rgba(${p.c},${al})`; g.fillRect(p.x * W, p.y * H, p.s, p.s);
-      if (p.s > 1.7 && tw > .9) { g.fillStyle = `rgba(255,245,210,${al * .5})`; g.fillRect(p.x * W - p.s, p.y * H + p.s / 2 - .5, p.s * 3, 1); g.fillRect(p.x * W + p.s / 2 - .5, p.y * H - p.s, 1, p.s * 3); }
-    });
-    for (let i = rafagas.length - 1; i >= 0; i--) { const r = rafagas[i];
-      r.x += r.vx * dt; r.y += r.vy * dt; r.vx *= .995; r.l -= r.d * dt * .6;
-      if (r.l <= 0 || r.x < -.4 || r.x > 1.4) { rafagas.splice(i, 1); continue; }
-      g.fillStyle = `rgba(${r.c},${r.a * r.l})`; g.fillRect(r.x * W, r.y * H, r.s, r.s); }
-    g.globalCompositeOperation = 'source-over';
+    const dx = -W * .06 + Math.sin(now / 9000) * W * .05, dy = -H * .06 + Math.cos(now / 11000) * H * .04;   // deriva muy lenta
+    g.globalAlpha = .2; g.drawImage(tex, dx, dy); g.globalAlpha = 1;       // base casi apagada
+    // la luz que pasa cada tanto
+    proxLuz -= ms;
+    if (!luz && proxLuz <= 0) { const dir = Math.random() < .5 ? 1 : -1; luz = { t: 0, dur: rnd(2600, 3600), dir, y0: rnd(.3, .75), y1: rnd(.3, .75) }; }
+    if (luz) {
+      luz.t += ms; const k = luz.t / luz.dur;
+      if (k >= 1) { luz = null; proxLuz = rnd(3500, 7000); }
+      else {
+        const env = Math.sin(Math.PI * k), lx = (luz.dir > 0 ? -.2 + 1.4 * k : 1.2 - 1.4 * k) * W, ly = (luz.y0 + (luz.y1 - luz.y0) * k) * H;
+        const tc = tmp.getContext('2d'); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, W, H); tc.drawImage(tex, dx, dy);
+        tc.globalCompositeOperation = 'destination-in';
+        const m = tc.createRadialGradient(lx, ly, 0, lx, ly, W * .5); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.45, 'rgba(0,0,0,.55)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        tc.fillStyle = m; tc.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = env; g.drawImage(tmp, 0, 0); g.drawImage(tmp, 0, 0);
+        const h = g.createRadialGradient(lx, ly, 0, lx, ly, W * .45); h.addColorStop(0, 'rgba(212,175,55,.16)'); h.addColorStop(1, 'rgba(212,175,55,0)');
+        g.fillStyle = h; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      }
+    }
     requestAnimationFrame(frame);
   })(tp);
   const NC = 6, NR = 3, G = 1.3, CW = (100 - (NC + 1) * G) / NC, CH = (34 - (NR + 1) * G) / NR;
@@ -310,18 +347,21 @@ function render() {
   const fase = faseCrono(p);
   const jugando = p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo', 'cerrado'].includes(fase);
   // Pantalla sin partido en juego: LIGA grande + próximo partido
-  $('ovIdle').classList.toggle('on', !jugando);
+  // del póster de la copa al marcador: barrida de polvo de oro que tapa todo y deja ver el marcador
+  if (jugando && $('ovIdle').classList.contains('on') && render._idleVisto) { barrido(); setTimeout(() => { $('ovIdle').classList.remove('on'); $('main').style.opacity = 1; }, 650); }
+  else $('ovIdle').classList.toggle('on', !jugando);
+  if (!jugando) render._idleVisto = true;
   $('stage').classList.toggle('jugando', !!p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo'].includes(fase));
-  $('main').style.opacity = jugando ? 1 : 0;
+  if (!jugando) $('main').style.opacity = 0; else if (!$('ovIdle').classList.contains('on')) $('main').style.opacity = 1;
   if (!p) return;
   const seg = p.division === 'Segunda';
   const etapa = p.fase ? (FASE_LABEL[p.fase] || p.fase.toUpperCase()) : `FECHA ${p.numeroFecha || ''}`;
   const shield = seg ? 'assets/shield-segunda.png' : 'assets/shield-primera.png';
   $('sbCat').src = shield;
-  if (!jugando) {
-    // antes del partido: solo el logo del Clausura y FINALES (pedido del usuario)
-    return;
-  }
+  $('ovIdle').classList.toggle('seg', seg);
+  $('idleCopa').src = seg ? 'assets/copa-segunda-neon.webp' : 'assets/copa-primera-neon.webp';
+  $('idleShield').src = shield;
+  if (!jugando) return;
   $('escL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre);
   $('escV').innerHTML = escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre);
   $('nomL').textContent = p.equipoLocalNombre || ''; $('nomV').textContent = p.equipoVisitanteNombre || '';
@@ -339,6 +379,27 @@ function render() {
     if (w) mostrarCampeon(p, w);
   } else ocultarCampeon();
   tick();
+}
+// Barrida de polvo de oro: una pared densa de partículas doradas que cruza la pantalla de
+// izquierda a derecha (con un velo dorado que tapa el cambio de pantalla en el medio).
+function barrido() {
+  const cv = $('barrido'), g = cv.getContext('2d'), rc = cv.getBoundingClientRect();
+  const W = cv.width = Math.round(rc.width), H = cv.height = Math.round(rc.height);
+  const TON = [[255, 240, 180], [243, 210, 122], [212, 175, 55], [184, 137, 43], [255, 255, 235]], rnd = (a, b) => a + Math.random() * (b - a);
+  const ps = []; for (let i = 0; i < 26000; i++) ps.push({ x: rnd(-.9, 0) - Math.abs(Math.random() - Math.random()) * .2, y: rnd(-.05, 1.05), v: rnd(.013, .021), vy: rnd(-.0008, .0008), s: Math.random() < .85 ? 1.2 : 2.4, c: TON[i % 5], a: rnd(.35, 1) });
+  const t0 = performance.now();
+  (function f(now) {
+    const t = (now - t0) / 1000; g.clearRect(0, 0, W, H);
+    const fr = -.35 + t * 1.25;                                       // frente de la ola (0..1 pantalla)
+    const gr = g.createLinearGradient((fr - .45) * W, 0, (fr + .05) * W, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(20,14,3,.92)'); gr.addColorStop(.88, 'rgba(120,90,25,.6)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    ps.forEach(p => { p.x += p.v; p.y += p.vy; if (p.x > 1.2) return;
+      g.fillStyle = `rgba(${p.c},${p.a})`; g.fillRect(p.x * W, p.y * H, p.s, p.s); });
+    g.globalCompositeOperation = 'source-over';
+    if (t < 1.9) requestAnimationFrame(f); else g.clearRect(0, 0, W, H);
+  })(t0);
 }
 function setGol(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
 
@@ -437,6 +498,8 @@ if (DEMO) {
     golesLocal: 1, golesVisitante: 1, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 1 }, { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 1 }],
     horaArranque: new Date(ahora - 30 * 60000).toISOString(), horaFin1T: new Date(ahora - 24 * 60000).toISOString(), horaInicio2T: new Date(ahora - (17 * 60 + 23) * 1000).toISOString() }];
   if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
+  if (DEMO === 'transicion') { partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
+    setTimeout(() => { partidos[0] = { ...partidos[0], horaArranque: new Date().toISOString(), golesLocal: 0, golesVisitante: 0 }; render(); }, 5000); }
   if (DEMO === 'campeon') Object.assign(partidos[0], { golesLocal: 2, horaFin: new Date().toISOString() });
   const seg = partidos[0].division === 'Segunda';
   if (seg) Object.assign(partidos[0], { equipoLocalNombre: 'Franjamigos', equipoVisitanteNombre: 'La Camorra' });
