@@ -56,28 +56,34 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #etiqueta span{font-size:4.6vmin;letter-spacing:.3vmin}
 #etiqueta img{height:6vmin}
 /* marcador: el mismo de "En vivo" (escudo de categoría | reloj | escudos y goles | franja), en negro y dorado */
-#sbWrap{left:3vmin;right:3vmin;top:38vmin}
+#sbWrap{left:2vmin;right:2vmin;top:38vmin}
 #vivo{display:flex;justify-content:center;margin-bottom:1.2vmin}
 #vivo div{display:flex;align-items:center;gap:1.2vmin;font-family:var(--mono);font-weight:700;font-size:2.2vmin;letter-spacing:.6vmin;color:#fff;background:#000;border:.2vmin solid var(--cat);border-radius:99vmin;padding:.7vmin 2.4vmin}
 #vivo i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
 .sb{--sb1:#000;--sb2:color-mix(in srgb,var(--cat2) 70%,#111);--sbac:var(--cat);display:flex;align-items:stretch;height:15vmin;border-radius:1vmin;overflow:hidden;box-shadow:0 2vmin 5vmin rgba(0,0,0,.8),0 0 0 .2vmin color-mix(in srgb,var(--cat) 45%,transparent);font-family:Arial,Helvetica,sans-serif}
-.sb-cat{flex-shrink:0;width:15vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
-.sb-cat img{width:11.5vmin;height:11.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin var(--cat))}
-.sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:26vmin;padding:0 2.2vmin}
-#clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:8vmin;line-height:1;color:#0a0a0a;white-space:nowrap}
+.sb-cat{flex-shrink:0;width:13vmin;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--sb2),var(--sb1));border-right:.5vmin solid var(--sbac)}
+.sb-cat img{width:10.5vmin;height:10.5vmin;object-fit:contain;filter:drop-shadow(0 0 1.4vmin var(--cat))}
+.sb-clock{flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;min-width:23vmin;padding:0 1.8vmin}
+/* tiempo del partido (PT / ET / ST / FIN) pegado al reloj, grande y en el color de la categoría */
+.sb-fase{flex-shrink:0;width:11vmin;display:flex;align-items:center;justify-content:center;background:var(--cat);color:#000;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:6.6vmin;letter-spacing:.2vmin;line-height:1}
+.sb-fase.fin{font-size:4.8vmin}
+.sb-fase.pre{background:#1a1a1a;color:#666}
+.sb-fase.et{animation:etb 1.4s ease-in-out infinite}
+@keyframes etb{50%{filter:brightness(1.35)}}
+#clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:7.4vmin;line-height:1;color:#0a0a0a;white-space:nowrap}
 #clock.est{font-size:7vmin;color:#2b2b2b}
 #clock.pausa{color:#c62828}
-.sb-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3vmin;padding:0 2.4vmin;background:linear-gradient(90deg,var(--sb1),var(--sb2) 50%,var(--sb1))}
-.sb-team{width:11.5vmin;height:11.5vmin;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2.2vmin;padding:0 1.6vmin;background:linear-gradient(90deg,var(--sb1),var(--sb2) 50%,var(--sb1))}
+.sb-team{width:10.5vmin;height:10.5vmin;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sb-team img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 .6vmin 1.4vmin rgba(0,0,0,.6))}
 .sb-team b{color:#fff;font-size:4.4vmin;font-weight:900;letter-spacing:.3vmin}
-.sb-goal{color:#fff;font-weight:900;font-size:10vmin;line-height:1;min-width:6vmin;text-align:center;font-variant-numeric:tabular-nums}
+.sb-goal{color:#fff;font-weight:900;font-size:9.5vmin;line-height:1;min-width:6vmin;text-align:center;font-variant-numeric:tabular-nums}
 .sb-goal.pop{animation:pop .9s cubic-bezier(.2,1.6,.3,1)}
 @keyframes pop{0%{transform:scale(1.7);color:var(--cat)}100%{transform:scale(1)}}
 .sb-sep{width:.5vmin;height:8vmin;background:color-mix(in srgb,var(--sbac) 75%,transparent);border-radius:.3vmin}
 .sb-stripe{flex-shrink:0;width:1.8vmin;background:var(--cat)}
-#nombres{display:flex;justify-content:space-between;margin-top:1.6vmin;padding-left:41vmin}
+#nombres{display:flex;justify-content:space-between;margin-top:1.6vmin;padding-left:47vmin}
 #nombres div{flex:1;font-weight:800;font-style:italic;font-stretch:72%;font-size:3vmin;line-height:1.05;text-transform:uppercase;text-align:center}
 #nombres .vs{flex:0 0 6vmin;color:var(--cat);font-size:2.6vmin}
 #pen{text-align:center;margin-top:1.6vmin;font-family:var(--mono);font-weight:700;font-size:2.6vmin;letter-spacing:.4vmin;color:var(--cat)}
@@ -167,6 +173,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
       <div class="sb">
         <div class="sb-cat"><img id="sbCat" src="assets/shield-primera.png" alt=""></div>
         <div class="sb-clock"><span id="clock">00:00</span></div>
+        <div class="sb-fase" id="sbFase">PT</div>
         <div class="sb-bar">
           <span class="sb-team" id="escL"></span><span class="sb-goal" id="gL">0</span><span class="sb-sep"></span><span class="sb-goal" id="gV">0</span><span class="sb-team" id="escV"></span>
         </div>
@@ -370,10 +377,17 @@ function tick() {
     const hasta = p.pausaActiva && p.pausaDesde ? new Date(p.pausaDesde).getTime() : Date.now();
     const s = Math.max(0, Math.floor((hasta - new Date(desde).getTime() - acum) / 1000));
     txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  } else if (fase === 'entretiempo') txt = 'ET';
-  else if (fase === 'cerrado') txt = 'FIN';
+  } else if (fase === 'entretiempo' && p.horaArranque && p.horaFin1T) {
+    const s1 = Math.max(0, Math.floor((new Date(p.horaFin1T) - new Date(p.horaArranque) - (p.pausaAcumulada1T || 0)) / 1000));
+    txt = String(Math.floor(s1 / 60)).padStart(2, '0') + ':' + String(s1 % 60).padStart(2, '0');
+  } else if (fase === 'cerrado' && p.horaInicio2T && p.horaFin) {
+    const s2 = Math.max(0, Math.floor((new Date(p.horaFin) - new Date(p.horaInicio2T) - (p.pausaAcumulada2T || 0)) / 1000));
+    txt = String(Math.floor(s2 / 60)).padStart(2, '0') + ':' + String(s2 % 60).padStart(2, '0');
+  }
+  const fz = $('sbFase'), lab = { primer_tiempo: 'PT', entretiempo: 'ET', segundo_tiempo: 'ST', cerrado: 'FIN' }[fase];
+  fz.textContent = lab || 'PT'; fz.className = 'sb-fase' + (!lab ? ' pre' : fase === 'cerrado' ? ' fin' : fase === 'entretiempo' ? ' et' : '');
   $('clock').textContent = txt;
-  $('clock').classList.toggle('est', !desde);
+  $('clock').classList.toggle('est', false);
   $('clock').classList.toggle('pausa', !!(p.pausaActiva && desde));
 }
 setInterval(tick, 500);
@@ -457,6 +471,8 @@ if (DEMO) {
   if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
   if (DEMO === 'transicion') { partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
     setTimeout(() => { partidos[0] = { ...partidos[0], horaArranque: new Date().toISOString(), golesLocal: 0, golesVisitante: 0 }; render(); }, 5000); }
+  if (DEMO === 'et') Object.assign(partidos[0], { horaInicio2T: null });
+  if (DEMO === 'fin') Object.assign(partidos[0], { horaFin: new Date().toISOString() });
   if (DEMO === 'campeon') Object.assign(partidos[0], { golesLocal: 2, horaFin: new Date().toISOString() });
   const seg = partidos[0].division === 'Segunda';
   if (seg) Object.assign(partidos[0], { equipoLocalNombre: 'Franjamigos', equipoVisitanteNombre: 'La Camorra' });
