@@ -12,7 +12,7 @@
   detalles dorados para las finales, conectado a la planilla (goles, reloj, pausas, fase).
   Se abre en la compu que maneja la pantalla, a pantalla completa (tocar/clic en cualquier lado).
   Elige solo el partido que se está jugando (el que terminó queda hasta que arranca el siguiente); ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
-  (con los escudos reales; &div=segunda para Franjamigos-La Camorra; ?demo=gol dispara un gol del local y ?demo=gol2 del visitante; ?demo=amarilla / roja / doble la placa de tarjeta; ?demo=minuto / minuto2 el minuto técnico, ?demo=campeon la pantalla de campeón).
+  (con los escudos reales; &div=segunda para Franjamigos-La Camorra; ?demo=gol dispara un gol del local y ?demo=gol2 del visitante; ?demo=amarilla / roja / doble la placa de tarjeta; ?demo=minuto / minuto2 el minuto técnico, ?demo=falta5 / falta6 el aviso de faltas, ?demo=campeon la pantalla de campeón).
   Logo: el del Torneo Clausura (arriba y de fondo; la palabra LIGA queda para los videos). Cuando
   arranca el cronómetro el fondo queda quieto hasta que termina el partido. Cada gol (detectado por el cambio de goles) muestra
   GOL con el escudo y el goleador; al cerrar una final, CAMPEÓN con el escudo del ganador.
@@ -49,7 +49,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 @keyframes barre{0%{left:-60%}60%,100%{left:130%}}
 #bg .vig{position:absolute;inset:0;background:radial-gradient(75vmin 75vmin at 50% 50%,transparent 40%,rgba(0,0,0,.75))}
 /* tarjetas (como el video de las tarjetas), de la mitad para abajo */
-#cards{left:0;right:0;bottom:0;top:66vmin;transition:opacity .5s,transform .5s}
+#cards{left:0;right:0;bottom:0;top:70vmin;transition:opacity .5s,transform .5s}
 #stage.sinCards #cards{opacity:0;transform:translateY(5vmin)}
 .card{position:absolute;border-radius:1vmin;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:.15vmin solid rgba(255,255,255,.10);
   display:flex;align-items:center;justify-content:center;transition:none}
@@ -216,6 +216,22 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #ovET .mini .e b{font-size:3.6vmin;color:#fff}
 #ovET .mini .g{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:8vmin;color:#fff;min-width:5vmin;text-align:center}
 #ovET .mini .s{width:.5vmin;height:6vmin;background:var(--cat);border-radius:.3vmin}
+/* FALTAS (2026-12-02): tira debajo del marcador, cada cuenta bajo el escudo de su equipo. Cuenta las
+   del tiempo que se juega (la planilla las lleva por tiempo: faltas.local.t1/t2). Puntitos blancos;
+   en la 5ª se pone todo amarillo y desde la 6ª rojo (tiro libre directo sin barrera). */
+#flt{display:flex;align-items:center;justify-content:space-between;height:7.6vmin;margin:0 1.8vmin 0 47vmin;padding:0 2vmin;background:linear-gradient(180deg,#161616,#0a0a0a);border-radius:0 0 1vmin 1vmin;box-shadow:0 1vmin 2.4vmin rgba(0,0,0,.6);position:relative;z-index:0;transition:opacity .4s}
+#flt.off{opacity:0}
+#flt .lab{font-family:var(--mono);font-weight:700;font-size:2vmin;letter-spacing:.35vmin;color:rgba(255,255,255,.75)}
+#flt .s{display:flex;align-items:center;gap:1.3vmin}
+#flt b{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:5.4vmin;line-height:1;color:#fff;min-width:3.4vmin;text-align:center}
+#flt .pips{display:grid;grid-template-columns:repeat(3,1.8vmin);gap:.6vmin}
+#flt .pips i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:rgba(255,255,255,.14)}
+#flt .pips i.on{background:#fff}
+#flt .s.cinco b{color:#FFD400}
+#flt .s.cinco .pips i.on{background:#FFD400;box-shadow:0 0 .9vmin rgba(255,212,0,.75)}
+#flt .s.seis b{color:#ff3b3b;text-shadow:0 0 1.6vmin #ff3b3b}
+#flt .s.seis .pips i.on{background:#ff3b3b;box-shadow:0 0 1vmin #ff3b3b}
+#tj .carta .num{position:absolute;inset:-.6vmin -1.4vmin;border-radius:50%;background:var(--tjc);display:flex;align-items:center;justify-content:center;font:900 5vmin Arial,Helvetica,sans-serif;color:#fff;box-shadow:0 0 2vmin var(--tjc)}
 /* MINUTO TÉCNICO: pantalla completa con el escudo y la cuenta regresiva */
 #ovMin{background:radial-gradient(70vmin 60vmin at 50% 45%,color-mix(in srgb,var(--mc) 35%,transparent),rgba(0,0,0,.94) 75%)}
 #ovMin .mt{font-family:var(--mono);font-weight:700;font-size:3vmin;letter-spacing:1.2vmin;color:#fff;opacity:.9}
@@ -260,6 +276,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
         </div>
         <div class="sb-stripe"></div>
       </div></div>
+      <div id="flt" class="off"><div class="s" id="fltL"><b id="fltLn">0</b><span class="pips" id="fltLp"></span></div><span class="lab">FALTAS</span><div class="s" id="fltV"><span class="pips" id="fltVp"></span><b id="fltVn">0</b></div></div>
       <div id="tjWrap"><div id="tj"><div class="tc"><div class="carta" id="tjCarta"></div></div><div class="tesc" id="tjEsc"></div>
         <div class="ttx"><div class="tn" id="tjN"></div><div class="tl" id="tjL"></div></div><div class="barra"></div></div></div>
       <div id="pen"></div>
@@ -316,7 +333,7 @@ const DEMO = Q.get('demo');
 // tarjetas (pedido del usuario, 2026-12-02).
 (function () {
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const NC = 6, NR = 3, G = 1.3, CW = (100 - (NC + 1) * G) / NC, CH = (34 - (NR + 1) * G) / NR;
+  const NC = 6, NR = 3, G = 1.3, CW = (100 - (NC + 1) * G) / NC, CH = (30 - (NR + 1) * G) / NR;
   const it = [['assets/liga-escudo-vector.svg', `height:${CH * .74}vmin`], ['assets/liga-palabra.svg', `width:${CW * .7}vmin`],
               ['assets/giuliano-motos.svg', `width:${CW * .76}vmin`], ['assets/formosa-ventas.png', `width:${CW * .72}vmin`]];
   let h = '';
@@ -442,6 +459,7 @@ function render() {
   $('vivo').style.visibility = (jugando && fase !== 'cerrado') ? 'visible' : 'hidden';
   detectarGol(p, gl, gv);
   detectarEventos(p);
+  syncFaltas(p, fase);
   // CAMPEÓN va aparte (campeon.html), no dentro del marcador (pedido del usuario, 2026-12-02)
   syncET(p, fase, gl, gv);
   tick();
@@ -581,17 +599,39 @@ function detectarEventos(p) {
     if (e.tipo === 'tarjeta') { colaTj.push([p, e]); sigTarjeta(); }
     else if (e.tipo === 'minuto') mostrarMinuto(p, e); });
 }
+// FALTAS: la cuenta del tiempo que se juega (1er tiempo y entretiempo: t1; 2do tiempo y final: t2).
+// Cuando un equipo llega a la 5ª, y en cada falta desde la 6ª, baja la placa de aviso (misma cola que las tarjetas).
+const faltasVistas = {};
+function syncFaltas(p, fase) {
+  const t = ['segundo_tiempo', 'cerrado'].includes(fase) ? 't2' : 't1', f = p.faltas || {};
+  const jugando = ['primer_tiempo', 'entretiempo', 'segundo_tiempo', 'cerrado'].includes(fase);
+  $('flt').classList.toggle('off', !jugando);
+  [['L', 'local', p.equipoLocalId], ['V', 'visitante', p.equipoVisitanteId]].forEach(([k, lado, eqId]) => {
+    const n = Number((f[lado] || {})[t]) || 0;
+    $('flt' + k + 'n').textContent = n;
+    let h = ''; for (let i = 1; i <= 6; i++) h += `<i class="${i <= n ? 'on' : ''}"></i>`;
+    $('flt' + k + 'p').innerHTML = h;
+    $('flt' + k).className = 's' + (n >= 6 ? ' seis' : n === 5 ? ' cinco' : '');
+    const key = p.id + lado + t, antes = faltasVistas[key];
+    faltasVistas[key] = n;
+    if (antes === undefined || !iniciado || n <= antes || n < 5) return;
+    colaTj.push([p, { tipo: 'falta', equipoId: eqId, n }]); sigTarjeta();
+    gsap.fromTo('#flt' + k + ' b', { scale: 1.6 }, { scale: 1, duration: .6, ease: 'back.out(2)' });
+  });
+}
 function sigTarjeta() {
   if (tjOcupado || !colaTj.length) return; tjOcupado = true;
   const [p, e] = colaTj.shift(), tj = $('tj');
-  const tipo = e.subtipo === 'roja' ? 'roja' : e.subtipo === 'doble' ? 'doble' : 'amarilla';
+  const falta = e.tipo === 'falta';   // aviso de 5ª falta (amarillo) o de 6ª en adelante (rojo)
+  const tipo = falta ? (e.n >= 6 ? 'roja' : 'amarilla') : e.subtipo === 'roja' ? 'roja' : e.subtipo === 'doble' ? 'doble' : 'amarilla';
   const col = tipo === 'amarilla' ? '#FFD400' : '#E3262F';
   tj.style.setProperty('--tjc', col);
-  $('tjCarta').innerHTML = tipo === 'doble' ? '<i style="background:#FFD400;transform:translate(-1.4vmin,-.8vmin) rotate(-10deg)"></i><i style="background:#E3262F;transform:translate(1.2vmin,.6vmin) rotate(8deg)"></i>' : `<i style="background:${col}"></i>`;
+  $('tjCarta').innerHTML = falta ? `<div class="num">${e.n}</div>` : tipo === 'doble' ? '<i style="background:#FFD400;transform:translate(-1.4vmin,-.8vmin) rotate(-10deg)"></i><i style="background:#E3262F;transform:translate(1.2vmin,.6vmin) rotate(8deg)"></i>' : `<i style="background:${col}"></i>`;
   const nom = e.equipoId === p.equipoLocalId ? p.equipoLocalNombre : p.equipoVisitanteNombre;
   $('tjEsc').innerHTML = escudoHtml(e.equipoId, nom);
-  $('tjN').innerHTML = (e.numero ? `<span>${esc(e.numero)}</span>` : '') + esc(e.nombre || '');
-  $('tjL').textContent = tipo === 'amarilla' ? 'TARJETA AMARILLA' : tipo === 'roja' ? 'TARJETA ROJA · EXPULSADO' : 'DOBLE AMARILLA · EXPULSADO';
+  $('tjN').innerHTML = falta ? esc(nom || '') : (e.numero ? `<span>${esc(e.numero)}</span>` : '') + esc(e.nombre || '');
+  $('tjL').textContent = falta ? (e.n >= 6 ? 'TIRO LIBRE SIN BARRERA' : 'LA PRÓXIMA ES SIN BARRERA')
+    : tipo === 'amarilla' ? 'TARJETA AMARILLA' : tipo === 'roja' ? 'TARJETA ROJA · EXPULSADO' : 'DOBLE AMARILLA · EXPULSADO';
   tj.classList.toggle('roja', tipo !== 'amarilla');
   syncCards();
   // la placa cae de abajo del marcador, la tarjeta entra girando como la que muestra el árbitro,
@@ -712,6 +752,7 @@ if (DEMO) {
   equipos = {};
   partidos = [{ id: 'demo', division: Q.get('div') === 'segunda' ? 'Segunda' : 'Primera', fase: 'final', numeroFecha: 99, horario: '21:00', cancha: 2,
     equipoLocalId: 'a', equipoVisitanteId: 'b', equipoLocalNombre: 'Strongest Team', equipoVisitanteNombre: 'La Sub 21',
+    faltas: { local: { t1: 3, t2: 2 }, visitante: { t1: 4, t2: Q.get('demo') === 'falta6' ? 5 : 4 } },
     golesLocal: 1, golesVisitante: 1, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 1 }, { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 1 }],
     horaArranque: new Date(ahora - 30 * 60000).toISOString(), horaFin1T: new Date(ahora - 24 * 60000).toISOString(), horaInicio2T: new Date(ahora - (17 * 60 + 23) * 1000).toISOString() }];
   if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
@@ -744,6 +785,7 @@ if (DEMO) {
   if (DEMO === 'amarilla') evDemo({ tipo: 'tarjeta', subtipo: 'amarilla', equipoId: 'a', nombre: 'Juan Pérez', numero: '10' });
   if (DEMO === 'roja') evDemo({ tipo: 'tarjeta', subtipo: 'roja', equipoId: 'b', nombre: 'Matías Gómez', numero: '7' });
   if (DEMO === 'doble') evDemo({ tipo: 'tarjeta', subtipo: 'doble', equipoId: 'b', nombre: 'Matías Gómez', numero: '7' });
+  if (DEMO === 'falta5' || DEMO === 'falta6') setTimeout(() => { partidos[0] = { ...partidos[0], faltas: { local: { t1: 3, t2: 2 }, visitante: { t1: 4, t2: DEMO === 'falta5' ? 5 : 6 } } }; render(); }, 2500);
   if (DEMO === 'minuto') evDemo({ tipo: 'minuto', equipoId: 'a', nombre: 'Strongest Team' });
   if (DEMO === 'minuto2') evDemo({ tipo: 'minuto', equipoId: 'b', nombre: 'La Sub 21' });
   if (DEMO === 'gol2') setTimeout(() => { partidos[0] = { ...partidos[0], golesVisitante: 2, goleadores: [partidos[0].goleadores[0], { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 2 }] }; render(); }, 2500);
