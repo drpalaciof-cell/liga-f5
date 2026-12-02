@@ -26,7 +26,22 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 .abs{position:absolute}
 .X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
 /* fondo: el negro de los carteles, con las tarjetas de marca de agua subiendo despacio */
-#bg{inset:0;background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),#000 url(assets/fondo-pantalla.jpg) center/cover no-repeat}
+/* Fondo negro "en video" (pedido del usuario, 2026-12-02): todo se mueve despacio y sin parar,
+   sin llamar la atención — el panal que se desplaza y respira, humo gris que deriva y un brillo
+   muy tenue que cruza cada tanto. Solo CSS, liviano para la compu de la pantalla. */
+#bg{inset:0;background:#000;overflow:hidden}
+#bg .hex{position:absolute;inset:-15%;background:url(assets/fondo-pantalla.jpg) center/cover no-repeat;opacity:.55;animation:kb 46s ease-in-out infinite alternate}
+@keyframes kb{0%{transform:scale(1) translate(0,0) rotate(0deg)}50%{transform:scale(1.08) translate(-2.5%,1.5%) rotate(.6deg)}100%{transform:scale(1.04) translate(2%,-2%) rotate(-.4deg)}}
+#bg .humo{position:absolute;width:90vmin;height:90vmin;border-radius:50%;filter:blur(6vmin);mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(70,70,74,.55),rgba(40,40,44,.25) 55%,transparent)}
+#bg .h1{left:-30vmin;top:-20vmin;animation:deriva1 38s ease-in-out infinite alternate}
+#bg .h2{right:-35vmin;top:25vmin;animation:deriva2 47s ease-in-out infinite alternate}
+#bg .h3{left:10vmin;bottom:-45vmin;animation:deriva3 41s ease-in-out infinite alternate}
+@keyframes deriva1{to{transform:translate(55vmin,35vmin) scale(1.25)}}
+@keyframes deriva2{to{transform:translate(-50vmin,-30vmin) scale(.85)}}
+@keyframes deriva3{to{transform:translate(30vmin,-40vmin) scale(1.2)}}
+#bg .barre{position:absolute;top:-50%;left:-60%;width:40%;height:200%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.035),transparent);animation:barre 14s linear infinite}
+@keyframes barre{0%{left:-60%}60%,100%{left:130%}}
+#bg .vig{position:absolute;inset:0;background:radial-gradient(75vmin 75vmin at 50% 50%,transparent 40%,rgba(0,0,0,.75))}
 /* tarjetas (como el video de las tarjetas), de la mitad para abajo */
 #cards{left:0;right:0;bottom:0;top:66vmin}
 .card{position:absolute;border-radius:1vmin;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:.15vmin solid rgba(255,255,255,.10);
@@ -140,7 +155,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 </head>
 <body>
 <div id="stage">
-  <div id="bg" class="abs"></div>
+  <div id="bg" class="abs"><div class="hex"></div><div class="humo h1"></div><div class="humo h2"></div><div class="humo h3"></div><div class="barre"></div><div class="vig"></div></div>
 
   <div id="main" class="abs" style="inset:0;transition:opacity .5s">
     <div id="hdr" class="abs">
