@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liga F5 · Pantalla</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@1,50..150,700..900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<!--
+  Pantalla LED de la cancha (pedido del usuario, 2026-12-02): marcador EN VIVO, negro con
+  detalles dorados para las finales, conectado a la planilla (goles, reloj, pausas, fase).
+  Se abre en la compu que maneja la pantalla, a pantalla completa (tocar/clic en cualquier lado).
+  Elige solo el partido que se está jugando; ?partido=ID fuerza uno. ?demo=1 muestra datos de prueba
+  (?demo=gol dispara un gol, ?demo=campeon la pantalla de campeón).
+  Animaciones: la palabra LIGA entra al abrir, tiene un brillo dorado cada pocos segundos y cada
+  45 s ocupa toda la pantalla un momento; cada gol (detectado por el cambio de goles) muestra
+  GOL con el escudo y el goleador; al cerrar una final, CAMPEÓN con el escudo del ganador.
+-->
+<style>
+:root{--g1:#F6DC8B;--g2:#D4AF37;--g3:#9C7A22;--gold:linear-gradient(135deg,#FBE7A1 0%,#D4AF37 38%,#9C7A22 62%,#F3D27A 100%);
+  --ink:#050505;--panel:#0b0b0b;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Anybody',Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--disp)}
+#stage{position:relative;width:100vmin;height:100vmin;overflow:hidden;background:var(--ink)}
+.abs{position:absolute}
+.X{font-family:var(--disp);font-style:italic;font-weight:900;font-stretch:62%}
+.goldtxt{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* fondo */
+#bg{inset:0;background:
+  radial-gradient(70vmin 45vmin at 50% -6%,rgba(212,175,55,.22),transparent 70%),
+  radial-gradient(80vmin 60vmin at 50% 112%,rgba(212,175,55,.12),transparent 70%),
+  #050505}
+#stripes{inset:-20vmin;opacity:.07;background:repeating-linear-gradient(115deg,#D4AF37 0 .18vmin,transparent .18vmin 4.2vmin);animation:drift 24s linear infinite}
+@keyframes drift{to{transform:translateX(4.6vmin)}}
+#vig{inset:0;background:radial-gradient(120vmin 120vmin at 50% 50%,transparent 55%,rgba(0,0,0,.75))}
+.frame{inset:2.2vmin;border:.25vmin solid rgba(212,175,55,.35);border-radius:1.4vmin}
+.corner{width:7vmin;height:7vmin;border-color:var(--g2);border-style:solid}
+/* LIGA palabra con brillo dorado */
+.liga{position:relative;display:block}
+.liga img{display:block;width:100%;height:auto}
+.liga .shine{position:absolute;inset:0;-webkit-mask:url(assets/liga-palabra.svg) center/contain no-repeat;mask:url(assets/liga-palabra.svg) center/contain no-repeat;
+  background:linear-gradient(105deg,transparent 30%,rgba(246,220,139,.0) 38%,#F6DC8B 46%,#fff 50%,#D4AF37 54%,transparent 64%) -150% 0/250% 100% no-repeat;animation:shine 6s ease-in-out infinite}
+@keyframes shine{0%,55%{background-position:-150% 0}85%,100%{background-position:150% 0}}
+#hdr{left:0;right:0;top:5vmin;display:flex;flex-direction:column;align-items:center}
+#hdr .liga{width:34vmin;animation:ligaIn 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ligaIn{from{clip-path:inset(0 100% 0 0);transform:translateY(1vmin);opacity:.2}to{clip-path:inset(0 0 0 0);transform:none;opacity:1}}
+#etiqueta{margin-top:2.4vmin;display:flex;align-items:center;gap:1.8vmin}
+#etiqueta .ln{width:12vmin;height:.25vmin;background:linear-gradient(90deg,transparent,var(--g2))}
+#etiqueta .ln.r{background:linear-gradient(90deg,var(--g2),transparent)}
+#etiqueta img{height:5vmin}
+#etiqueta span{font-family:var(--mono);font-weight:700;font-size:2.3vmin;letter-spacing:.7vmin;color:var(--g1)}
+/* marcador */
+#board{left:5vmin;right:5vmin;top:30vmin;height:44vmin;border-radius:2vmin;background:linear-gradient(180deg,#101010,#060606);
+  box-shadow:0 0 0 .3vmin rgba(212,175,55,.55),0 2vmin 6vmin rgba(0,0,0,.8),inset 0 .2vmin 0 rgba(255,255,255,.06)}
+#board::before{content:"";position:absolute;inset:0;border-radius:2vmin;padding:.3vmin;background:var(--gold);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.team{position:absolute;top:4vmin;width:28vmin;display:flex;flex-direction:column;align-items:center}
+.team.l{left:2vmin} .team.v{right:2vmin}
+.esc{width:21vmin;height:21vmin;display:flex;align-items:center;justify-content:center;position:relative}
+.esc::before{content:"";position:absolute;inset:-2vmin;background:radial-gradient(circle,rgba(212,175,55,.22),transparent 65%)}
+.esc img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1vmin 1.6vmin rgba(0,0,0,.7))}
+.esc b{position:relative;font-size:8vmin}
+.nom{margin-top:2.2vmin;font-weight:800;font-style:italic;font-stretch:70%;font-size:3.4vmin;line-height:1.05;text-align:center;text-transform:uppercase;min-height:7.2vmin}
+#score{position:absolute;left:30vmin;right:30vmin;top:3vmin;display:flex;align-items:center;justify-content:center;gap:2.4vmin}
+.gl{font-size:22vmin;line-height:.9;min-width:13vmin;text-align:center;font-variant-numeric:tabular-nums}
+.gl.pop{animation:pop .9s cubic-bezier(.2,1.6,.3,1)}
+@keyframes pop{0%{transform:scale(1.6);filter:brightness(2)}100%{transform:scale(1)}}
+.sep{width:.5vmin;height:13vmin;border-radius:.3vmin;background:var(--gold);opacity:.8}
+#clockwrap{position:absolute;left:50%;bottom:4.5vmin;transform:translateX(-50%);display:flex;align-items:stretch;border-radius:1vmin;overflow:hidden;box-shadow:0 .8vmin 2.4vmin rgba(0,0,0,.6)}
+#fase{background:#000;color:var(--g1);font-family:var(--mono);font-weight:700;font-size:2.6vmin;letter-spacing:.4vmin;padding:0 2vmin;display:flex;align-items:center;border:.25vmin solid var(--g2);border-right:0;border-radius:1vmin 0 0 1vmin}
+#clock{background:var(--gold);color:#0a0a0a;font-family:var(--mono);font-weight:700;font-size:6vmin;line-height:1;padding:1.2vmin 2.6vmin;font-variant-numeric:tabular-nums;min-width:22vmin;text-align:center}
+#clock.pausa{background:#1a1a1a;color:var(--g1)}
+#pen{position:absolute;left:0;right:0;bottom:-5vmin;text-align:center;font-family:var(--mono);font-size:2.4vmin;letter-spacing:.4vmin;color:var(--g1)}
+#vivo{position:absolute;top:-1.8vmin;left:50%;transform:translateX(-50%);background:#000;border:.25vmin solid var(--g2);border-radius:99vmin;padding:.6vmin 2vmin;font-family:var(--mono);font-size:1.9vmin;letter-spacing:.5vmin;color:var(--g1);display:flex;align-items:center;gap:1vmin}
+#vivo i{width:1.3vmin;height:1.3vmin;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1.2vmin #ff3b3b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* pie */
+#pie{left:5vmin;right:5vmin;bottom:5vmin;height:13vmin;display:flex;align-items:center;justify-content:space-between}
+#pie .gr{display:flex;align-items:center;gap:2vmin}
+#pie .btn{animation:press 8s infinite}
+#pie .btn:nth-child(2){animation-delay:.25s}
+@keyframes press{0%,88%,100%{transform:scale(1)}91%{transform:scale(.9)}95%{transform:scale(1.05)}}
+#pie img.tor{height:3.6vmin} #pie img.giu{height:6.4vmin} #pie img.fv{height:6.2vmin} #pie img.esc5{height:10vmin}
+/* overlays */
+.ov{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+.ov.on{opacity:1}
+#ovLiga{background:#000}
+#ovLiga .liga{width:70vmin}
+#ovLiga.on .liga{animation:ligaBig 4.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ligaBig{0%{clip-path:inset(0 100% 0 0);transform:scale(.92)}35%{clip-path:inset(0 0 0 0);transform:scale(1)}85%{opacity:1}100%{opacity:1;transform:scale(1.06)}}
+#ovLiga .sub{margin-top:4vmin;font-family:var(--mono);font-size:2.6vmin;letter-spacing:1.4vmin;color:var(--g1)}
+#ovGol{background:radial-gradient(circle at 50% 45%,#2a2108,#000 70%)}
+#ovGol .burst{position:absolute;inset:-30vmin;background:repeating-conic-gradient(from 0deg,rgba(212,175,55,.16) 0 6deg,transparent 6deg 18deg);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ovGol .big{position:relative;font-size:46vmin;line-height:.8;letter-spacing:1vmin}
+#ovGol.on .big{animation:golIn .8s cubic-bezier(.2,1.5,.3,1) both}
+@keyframes golIn{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+#ovGol .who{position:relative;margin-top:3vmin;display:flex;align-items:center;gap:3vmin}
+#ovGol .who img{height:14vmin}
+#ovGol .who .n{font-size:5vmin;font-weight:800;font-style:italic;font-stretch:70%;text-transform:uppercase}
+#ovGol .who .e{font-family:var(--mono);font-size:2.2vmin;letter-spacing:.5vmin;color:var(--g1);margin-top:1vmin}
+#ovGol .liga{position:absolute;bottom:6vmin;width:20vmin}
+#ovCamp{background:radial-gradient(circle at 50% 40%,#2c2209,#000 70%)}
+#ovCamp .esc{width:40vmin;height:40vmin}
+#ovCamp .t{font-size:16vmin;line-height:1;padding-top:1.5vmin;margin-top:1.5vmin}
+#ovCamp .n{font-size:5vmin;font-weight:800;font-style:italic;font-stretch:70%;text-transform:uppercase;margin-top:1.6vmin}
+#ovCamp .d{font-family:var(--mono);font-size:2.2vmin;letter-spacing:.8vmin;color:var(--g1);margin-top:2vmin}
+#ovCamp .liga{position:absolute;top:6vmin;width:22vmin}
+.conf{position:absolute;top:-4vmin;width:1.1vmin;height:2.2vmin;background:var(--gold);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vmin) rotate(720deg)}}
+#ovIdle{background:transparent}
+#ovIdle .liga{width:56vmin}
+#ovIdle .prox{margin-top:6vmin;font-family:var(--mono);font-size:2.4vmin;letter-spacing:1vmin;color:var(--g1)}
+#ovIdle .vs{margin-top:3vmin;display:flex;align-items:center;gap:5vmin}
+#ovIdle .vs .esc{width:18vmin;height:18vmin}
+#ovIdle .vs .v{font-size:8vmin}
+#ovIdle .hora{margin-top:3vmin;font-size:6vmin}
+#full{position:fixed;inset:0;z-index:9}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="abs"></div><div id="stripes" class="abs"></div><div id="vig" class="abs"></div>
+  <div class="abs frame"></div>
+  <div class="abs corner" style="left:2.2vmin;top:2.2vmin;border-width:.5vmin 0 0 .5vmin;border-radius:1.4vmin 0 0 0"></div>
+  <div class="abs corner" style="right:2.2vmin;top:2.2vmin;border-width:.5vmin .5vmin 0 0;border-radius:0 1.4vmin 0 0"></div>
+  <div class="abs corner" style="left:2.2vmin;bottom:2.2vmin;border-width:0 0 .5vmin .5vmin;border-radius:0 0 0 1.4vmin"></div>
+  <div class="abs corner" style="right:2.2vmin;bottom:2.2vmin;border-width:0 .5vmin .5vmin 0;border-radius:0 0 1.4vmin 0"></div>
+
+  <div id="main" class="abs" style="inset:0;transition:opacity .5s">
+    <div id="hdr" class="abs">
+      <div class="liga"><img src="assets/liga-palabra.svg" alt="LIGA"><div class="shine"></div></div>
+      <div id="etiqueta"><div class="ln"></div><img id="divShield" src="assets/shield-primera.png" alt=""><span id="etqTxt">FINAL · PRIMERA DIVISIÓN</span><div class="ln r"></div></div>
+    </div>
+    <div id="board" class="abs">
+      <div id="vivo"><i></i><span id="vivoTxt">EN VIVO</span></div>
+      <div class="team l"><div class="esc" id="escL"></div><div class="nom" id="nomL"></div></div>
+      <div id="score"><span class="gl X goldtxt" id="gL">0</span><span class="sep"></span><span class="gl X goldtxt" id="gV">0</span></div>
+      <div class="team v"><div class="esc" id="escV"></div><div class="nom" id="nomV"></div></div>
+      <div id="clockwrap"><div id="fase">1T</div><div id="clock">00:00</div></div>
+      <div id="pen"></div>
+    </div>
+    <div id="pie" class="abs">
+      <div class="gr btn"><img class="tor" src="assets/torneos-palabra.svg" alt="Torneos"><img class="giu" src="assets/giuliano-motos.svg" alt="Giuliano Motos"></div>
+      <img class="esc5 btn" src="assets/liga-escudo-vector.svg" alt="Liga F5" style="animation-delay:.5s">
+      <img class="fv btn" src="assets/formosa-ventas.png" alt="Formosa Ventas" style="animation-delay:.75s">
+    </div>
+  </div>
+
+  <div id="ovIdle" class="abs ov">
+    <div class="liga"><img src="assets/liga-palabra.svg" alt="LIGA"><div class="shine"></div></div>
+    <div class="prox" id="idleTit">PRÓXIMO PARTIDO</div>
+    <div class="vs" id="idleVs"></div>
+    <div class="hora X goldtxt" id="idleHora"></div>
+  </div>
+  <div id="ovLiga" class="abs ov"><div class="liga"><img src="assets/liga-palabra.svg" alt="LIGA"><div class="shine" style="animation-duration:4.2s"></div></div><div class="sub">FINALES · TORNEOS GIULIANO MOTOS</div></div>
+  <div id="ovGol" class="abs ov"><div class="burst"></div><div class="big X goldtxt">GOL</div>
+    <div class="who"><div class="esc" id="golEsc" style="width:14vmin;height:14vmin"></div><div><div class="n" id="golN"></div><div class="e" id="golE"></div></div></div>
+    <div class="liga"><img src="assets/liga-palabra.svg" alt="LIGA"><div class="shine"></div></div></div>
+  <div id="ovCamp" class="abs ov"><div class="liga"><img src="assets/liga-palabra.svg" alt="LIGA"><div class="shine"></div></div>
+    <div class="esc" id="campEsc"></div><div class="t X goldtxt">CAMPEÓN</div><div class="n" id="campN"></div><div class="d" id="campD"></div></div>
+</div>
+<div id="full"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const DEMO = Q.get('demo');
+const FASE_LABEL = { octavos: 'OCTAVOS', cuartos: 'CUARTOS DE FINAL', semis: 'SEMIFINAL', final: 'FINAL' };
+let partidos = [], equipos = {}, actual = null, prevGoles = {}, prevGoleadores = {}, overlay = null, iniciado = false;
+
+// pantalla completa + que no se apague
+$('full').addEventListener('click', () => { document.documentElement.requestFullscreen?.().catch(() => {}); });
+async function wake() { try { await navigator.wakeLock?.request('screen'); } catch (e) {} }
+wake(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wake());
+
+function faseCrono(p) {
+  if (!p) return 'pendiente';
+  if (p.horaFin) return 'cerrado';
+  if (p.horaInicio2T) return 'segundo_tiempo';
+  if (p.horaFin1T) return 'entretiempo';
+  if (p.horaArranque) return 'primer_tiempo';
+  return p.estado || 'pendiente';
+}
+const hm = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 9999; };
+const sigla = n => String(n || '').replace(/\b(F\.?C\.?|CLUB|DEPORTIVO)\b/gi, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function escudoHtml(id, nombre) {
+  const eq = equipos[id];
+  return eq && eq.escudo ? `<img src="${esc(eq.escudo)}" alt="">` : `<b class="X goldtxt">${esc(sigla(nombre))}</b>`;
+}
+
+// Qué partido mostrar: el que se está jugando; si no hay, uno que terminó hace menos de 25 min;
+// si no, el próximo.
+function elegir() {
+  if (Q.get('partido')) return partidos.find(p => p.id === Q.get('partido')) || null;
+  const vivos = partidos.filter(p => ['primer_tiempo', 'entretiempo', 'segundo_tiempo'].includes(faseCrono(p)));
+  if (vivos.length) return vivos.sort((a, b) => new Date(b.horaArranque) - new Date(a.horaArranque))[0];
+  const ahora = Date.now();
+  const recien = partidos.filter(p => p.horaFin && ahora - new Date(p.horaFin) < 25 * 60000);
+  if (recien.length) return recien.sort((a, b) => new Date(b.horaFin) - new Date(a.horaFin))[0];
+  const pend = partidos.filter(p => !p.jugado && !p.horaArranque);
+  if (!pend.length) return null;
+  const nf = Math.min(...pend.map(p => Number(p.numeroFecha) || 999));
+  return pend.filter(p => (Number(p.numeroFecha) || 999) === nf).sort((a, b) => hm(a.horario) - hm(b.horario))[0];
+}
+
+function render() {
+  const p = elegir(); actual = p;
+  const fase = faseCrono(p);
+  const jugando = p && ['primer_tiempo', 'entretiempo', 'segundo_tiempo', 'cerrado'].includes(fase);
+  // Pantalla sin partido en juego: LIGA grande + próximo partido
+  $('ovIdle').classList.toggle('on', !jugando);
+  $('main').style.opacity = jugando ? 1 : 0;
+  if (!p) { $('idleTit').textContent = 'LIGA F5 · FORMOSA'; $('idleVs').innerHTML = ''; $('idleHora').textContent = ''; return; }
+  const seg = p.division === 'Segunda';
+  const etapa = p.fase ? (FASE_LABEL[p.fase] || p.fase.toUpperCase()) : `FECHA ${p.numeroFecha || ''}`;
+  $('divShield').src = seg ? 'assets/shield-segunda.png' : 'assets/shield-primera.png';
+  $('etqTxt').textContent = `${etapa} · ${seg ? 'SEGUNDA' : 'PRIMERA'} DIVISIÓN`;
+  if (!jugando) {
+    $('idleTit').textContent = `PRÓXIMO · ${etapa} · ${seg ? 'SEGUNDA' : 'PRIMERA'}`;
+    $('idleVs').innerHTML = `<div class="esc">${escudoHtml(p.equipoLocalId, p.equipoLocalNombre)}</div><span class="v X goldtxt">VS</span><div class="esc">${escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre)}</div>`;
+    $('idleHora').textContent = p.horario ? `${p.horario} HS` : '';
+    return;
+  }
+  $('escL').innerHTML = escudoHtml(p.equipoLocalId, p.equipoLocalNombre);
+  $('escV').innerHTML = escudoHtml(p.equipoVisitanteId, p.equipoVisitanteNombre);
+  $('nomL').textContent = p.equipoLocalNombre || ''; $('nomV').textContent = p.equipoVisitanteNombre || '';
+  const gl = p.golesLocal ?? 0, gv = p.golesVisitante ?? 0;
+  setGol('gL', gl); setGol('gV', gv);
+  $('pen').textContent = (p.penalesLocal != null && p.penalesVisitante != null) ? `PENALES ${p.penalesLocal} - ${p.penalesVisitante}` : '';
+  $('fase').textContent = { primer_tiempo: '1T', entretiempo: 'ET', segundo_tiempo: '2T', cerrado: 'FIN' }[fase] || '';
+  $('vivoTxt').textContent = fase === 'cerrado' ? 'FINAL DEL PARTIDO' : fase === 'entretiempo' ? 'ENTRETIEMPO' : 'EN VIVO';
+  $('vivo').querySelector('i').style.display = fase === 'cerrado' ? 'none' : '';
+  detectarGol(p, gl, gv);
+  // Campeón: final cerrada con ganador (por goles o por penales)
+  if (p.fase === 'final' && fase === 'cerrado') {
+    let w = null;
+    if (gl !== gv) w = gl > gv ? 'L' : 'V';
+    else if (p.penalesLocal != null && p.penalesVisitante != null && p.penalesLocal !== p.penalesVisitante) w = p.penalesLocal > p.penalesVisitante ? 'L' : 'V';
+    if (w) mostrarCampeon(p, w);
+  } else ocultarCampeon();
+  tick();
+}
+function setGol(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+
+function tick() {
+  const p = actual; if (!p) return;
+  const fase = faseCrono(p);
+  let txt = '00:00', desde = null, acum = 0;
+  if (fase === 'primer_tiempo') { desde = p.horaArranque; acum = p.pausaAcumulada1T || 0; }
+  else if (fase === 'segundo_tiempo') { desde = p.horaInicio2T; acum = p.pausaAcumulada2T || 0; }
+  if (desde) {
+    const hasta = p.pausaActiva && p.pausaDesde ? new Date(p.pausaDesde).getTime() : Date.now();
+    const s = Math.max(0, Math.floor((hasta - new Date(desde).getTime() - acum) / 1000));
+    txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  } else if (fase === 'entretiempo') txt = 'ET';
+  else if (fase === 'cerrado') txt = 'FIN';
+  $('clock').textContent = txt;
+  $('clock').classList.toggle('pausa', !!(p.pausaActiva && desde));
+}
+setInterval(tick, 500);
+
+// GOL: cuando sube el marcador de un partido que ya veníamos mostrando
+function detectarGol(p, gl, gv) {
+  const prev = prevGoles[p.id];
+  const golesPrev = prevGoleadores[p.id] || [];
+  prevGoles[p.id] = [gl, gv]; prevGoleadores[p.id] = JSON.parse(JSON.stringify(p.goleadores || []));
+  if (!prev || !iniciado) return;
+  let lado = null;
+  if (gl > prev[0]) lado = 'L'; else if (gv > prev[1]) lado = 'V';
+  if (!lado) return;
+  const eqId = lado === 'L' ? p.equipoLocalId : p.equipoVisitanteId;
+  const nombreEq = lado === 'L' ? p.equipoLocalNombre : p.equipoVisitanteNombre;
+  // el goleador nuevo: el que aparece o sumó respecto de la versión anterior
+  let autor = '';
+  (p.goleadores || []).filter(g => g.equipoId === eqId).forEach(g => {
+    const antes = golesPrev.find(x => x.equipoId === g.equipoId && (x.jugadorId ? x.jugadorId === g.jugadorId : x.jugadorNombre === g.jugadorNombre));
+    if (!antes || (g.cantidad || 1) > (antes.cantidad || 1)) autor = g.jugadorNombre || '';
+  });
+  $('golEsc').innerHTML = escudoHtml(eqId, nombreEq);
+  $('golN').textContent = autor || nombreEq || '';
+  $('golE').textContent = autor ? (nombreEq || '').toUpperCase() : '';
+  mostrar('ovGol', 7000);
+}
+function mostrar(id, ms) {
+  if (overlay && overlay !== id && id !== 'ovGol') return; // un gol pisa a cualquier otra animación
+  document.querySelectorAll('#ovLiga,#ovGol').forEach(o => o.classList.remove('on'));
+  overlay = id; $(id).classList.add('on');
+  clearTimeout(mostrar._t); mostrar._t = setTimeout(() => { $(id).classList.remove('on'); overlay = null; }, ms);
+}
+function mostrarCampeon(p, w) {
+  const eqId = w === 'L' ? p.equipoLocalId : p.equipoVisitanteId;
+  const nom = w === 'L' ? p.equipoLocalNombre : p.equipoVisitanteNombre;
+  $('campEsc').innerHTML = escudoHtml(eqId, nom); $('campN').textContent = nom || '';
+  $('campD').textContent = `${p.division === 'Segunda' ? 'SEGUNDA' : 'PRIMERA'} DIVISIÓN · TORNEO CLAUSURA`;
+  if (!$('ovCamp').classList.contains('on')) {
+    $('ovCamp').classList.add('on');
+    for (let i = 0; i < 60; i++) { const c = document.createElement('i'); c.className = 'conf';
+      c.style.left = Math.random() * 100 + 'vmin'; c.style.animationDuration = 3 + Math.random() * 4 + 's'; c.style.animationDelay = -Math.random() * 6 + 's';
+      c.style.opacity = .5 + Math.random() * .5; $('ovCamp').appendChild(c); }
+  }
+}
+function ocultarCampeon() { $('ovCamp').classList.remove('on'); $('ovCamp').querySelectorAll('.conf').forEach(c => c.remove()); }
+// cada 45 s, la palabra LIGA ocupa toda la pantalla un momento (solo con partido en juego)
+setInterval(() => { if (actual && !overlay && !$('ovCamp').classList.contains('on') && $('main').style.opacity !== '0') mostrar('ovLiga', 4600); }, 45000);
+
+// ---------- datos ----------
+if (DEMO) {
+  const ahora = Date.now();
+  equipos = {};
+  partidos = [{ id: 'demo', division: Q.get('div') === 'segunda' ? 'Segunda' : 'Primera', fase: 'final', numeroFecha: 99, horario: '21:00', cancha: 2,
+    equipoLocalId: 'a', equipoVisitanteId: 'b', equipoLocalNombre: 'Strongest Team', equipoVisitanteNombre: 'La Sub 21',
+    golesLocal: 1, golesVisitante: 1, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 1 }, { equipoId: 'b', jugadorNombre: 'M. Gómez', cantidad: 1 }],
+    horaArranque: new Date(ahora - 30 * 60000).toISOString(), horaFin1T: new Date(ahora - 24 * 60000).toISOString(), horaInicio2T: new Date(ahora - (17 * 60 + 23) * 1000).toISOString() }];
+  if (DEMO === 'proximo') partidos = [{ ...partidos[0], horaArranque: null, horaFin1T: null, horaInicio2T: null, golesLocal: null, golesVisitante: null }];
+  if (DEMO === 'campeon') Object.assign(partidos[0], { golesLocal: 2, horaFin: new Date().toISOString() });
+  iniciado = true; render();
+  if (DEMO === 'gol') setTimeout(() => { partidos[0] = { ...partidos[0], golesLocal: 2, goleadores: [{ equipoId: 'a', jugadorNombre: 'J. Pérez', cantidad: 2 }, partidos[0].goleadores[1]] }; render(); }, 2500);
+  if (DEMO === 'liga') setTimeout(() => mostrar('ovLiga', 4600), 1500);
+} else {
+  firebase.initializeApp({ apiKey: "AIzaSyDV75qM1_QrkIqCO403vq7GYSPiuDlnP9E", authDomain: "liga-f5-3d80c.firebaseapp.com", projectId: "liga-f5-3d80c" });
+  const db = firebase.firestore();
+  firebase.auth().signInAnonymously().catch(e => console.error(e));
+  firebase.auth().onAuthStateChanged(u => {
+    if (!u) return;
+    db.collection('equipos').onSnapshot(s => { equipos = {}; s.forEach(d => equipos[d.id] = d.data()); render(); }, e => console.error(e));
+    db.collection('partidos').onSnapshot(s => {
+      partidos = []; s.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x._sim) partidos.push(x); });
+      render(); iniciado = true;
+    }, e => console.error(e));
+  });
+}
+</script>
+</body>
+</html>
