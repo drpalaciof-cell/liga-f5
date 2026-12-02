@@ -575,7 +575,9 @@
 // penales (antes preguntaba "pasa el equipo con ventaja" aunque no hubiera ninguno).
 // v113: aranceles de la ronda de playoffs siguiente aunque todavía no estén creados sus partidos.
 // v114: planilla -- cronómetro grande (fondo blanco, número negro) y lista de partidos sin duplicados.
-const CACHE = 'ligaf5-v129';
+// v130: pantalla.html (marcador de la pantalla LED) no pasa por el service worker -- siempre se
+// pide a la red, así cada deploy se ve al recargar, sin quedar la versión vieja guardada.
+const CACHE = 'ligaf5-v130';
 const ASSETS = [
   './index.html',
   './planilla.html',
@@ -624,6 +626,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.endsWith('/pantalla.html') || url.pathname.endsWith('/fondo-pantalla.jpg')) return;
   if (url.hostname.includes('firestore.googleapis.com') ||
       url.hostname.includes('firebase.googleapis.com') ||
       url.hostname.includes('identitytoolkit.googleapis.com')) return;
