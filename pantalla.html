@@ -118,6 +118,7 @@ body{display:flex;align-items:center;justify-content:center;color:#fff;font-fami
 #ovGol .who{position:relative;display:flex;align-items:center;gap:3.4vmin}
 #ovGol .who .esc{position:relative;overflow:hidden;width:20vmin;height:20vmin;display:flex;align-items:center;justify-content:center;border-radius:1vmin}
 #ovGol .who img{max-width:100%;max-height:100%;object-fit:contain}
+#ovGol .who .esc b{font-size:9vmin;color:#fff}
 #ovGol.on .who .esc img{animation:crestPop 1.6s .9s ease-out both}
 #ovGol .who .n{font-size:7vmin;font-weight:900;font-style:italic;font-stretch:66%;text-transform:uppercase}
 #ovGol .who .e{font-family:var(--mono);font-weight:700;font-size:2.4vmin;letter-spacing:.5vmin;color:#fff;opacity:.85;margin-top:1vmin}
@@ -267,9 +268,12 @@ function escudoHtml(id, nombre) {
   return eq && eq.escudo ? `<img src="${esc(eq.escudo)}" alt="">` : `<b class="X">${esc(sigla(nombre))}</b>`;
 }
 
-// Colores de cada equipo para la animación del gol. Strongest azul y blanco, La Sub 21 rojo
+// Colores de cada equipo para la animación del gol. Strongest azul y blanco, La Sub 21 rojo,
+// Franjamigos azul oscuro, La Camorra celeste Napoli
 // (pedido del usuario, 2026-12-02); al resto se le sacan del escudo (los dos tonos más fuertes).
-const COLORES_FIJOS = [[/strongest/i, ['#1E5BFF', '#FFFFFF']], [/sub\s*-?\s*21/i, ['#E3262F', '#8E0E14']]];
+const COLORES_FIJOS = [[/strongest/i, ['#1E5BFF', '#FFFFFF']], [/sub\s*-?\s*21/i, ['#E3262F', '#8E0E14']],
+  [/franjamigos/i, ['#0B2A78', '#FFFFFF']],      // azul oscuro, más que Strongest
+  [/camorra/i, ['#12A0D7', '#FFFFFF']]];         // celeste Napoli
 const coloresAuto = {};
 function coloresEquipo(id, nombre) {
   for (const [re, c] of COLORES_FIJOS) if (re.test(nombre || '') || re.test((equipos[id] || {}).nombre || '')) return c;
